@@ -1,0 +1,28 @@
+- name: program1
+  program: "path"
+  
+  args:
+    -
+  cwd: ${workspaceRoot}
+  envAppend:
+    PATH:
+  
+- name: program2
+  program:
+    vibility: hidden
+    windows: ${workspaceRoot}/sample/echo.exe
+    linux: ${workspaceRoot/sample/echo
+
+- name: program1-with-options
+  inhehint: program1
+  args: ""
+
+- inputs:
+    image1: image1.png
+    file1: file.txt
+    vibility: listed
+    http: 
+
+- name: unit-test
+  
+  
