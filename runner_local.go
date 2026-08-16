@@ -6,62 +6,87 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"strings"
 
 	"run-ide/internal/program"
 )
 
 type RunLocal struct{}
 
-func (r RunLocal) Run(program program.Program) (RunStatus, error) {
+func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
 	var stdout, stderr bytes.Buffer
 
-	cmd := exec.Command(program.Path, program.Args...)
-	cmd.Dir = program.Cwd
-
-	cmd.Env = append(convertEnvMapToArray(program.Env),
-		appendToEnvVariables(program.EnvAppend)...)
-
+	cmd := exec.Command(prog.Path, prog.Args...)
+	cmd.Dir = prog.Cwd
+	cmd.Env = buildEnv(prog.Env, prog.EnvAppend)
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 
-	slog.Info("Running program", "program", program.Name, "path", program.Path, "args", program.Args, "cwd", program.Cwd, "env", cmd.Env)
+	slog.Info("Running program", "program", prog.Name, "path", prog.Path, "args", prog.Args, "cwd", prog.Cwd, "env", cmd.Env)
 	err := cmd.Run()
 	if err != nil {
-		EmitRunError(program, err, stderr.String())
+		EmitRunError(prog, err, stderr.String())
 		slog.Error("Failed to run program", "error", err, "stderr", stderr.String())
-		return -1, err
+		return RunError, err
 	}
 
 	return RunStatus(cmd.ProcessState.ExitCode()), nil
 }
 
-func convertEnvMapToArray(envMap map[string]string) []string {
-	array := []string{}
-	for name, value := range envMap {
-		array = append(array, formatGoEnvString(name, value))
+// buildEnv assembles the child environment. env, when set, replaces the whole
+// environment; otherwise the runner's own environment is the base. envAppend
+// then adds its entries on top, joining onto any value the base already has.
+func buildEnv(env, envAppend map[string]string) []string {
+	base := os.Environ()
+	if env != nil {
+		base = envMapToSlice(env)
 	}
 
-	return array
-}
+	if len(envAppend) == 0 {
+		return base
+	}
 
-func appendToEnvVariables(envMap map[string]string) (array []string) {
-	for envVar, value := range envMap {
-		var newValue string
-		if currentValue, ok := os.LookupEnv(envVar); ok {
-			newValue = formatPathList(currentValue, value)
-		} else {
-			newValue = formatGoEnvString(envVar, value)
+	baseValues := envSliceToMap(base)
+	for name, value := range envAppend {
+		if current, ok := baseValues[name]; ok && current != "" {
+			value = joinPathList(current, value)
 		}
-
-		array = append(array, newValue)
+		baseValues[name] = value
 	}
-	return
+
+	return envMapToSlice(baseValues)
 }
 
-func formatGoEnvString(varName, varValue string) string {
-	return fmt.Sprintf("%s=%s", varName, varValue)
+func envMapToSlice(envMap map[string]string) []string {
+	slice := make([]string, 0, len(envMap))
+	for name, value := range envMap {
+		slice = append(slice, formatEnvEntry(name, value))
+	}
+
+	return slice
 }
 
-func formatPathList(name, head, tail string) string {
-	return fmt.Sprintf("%s=%s%c%s", name, head, os.PathListSeparator, tail)
+// envSliceToMap parses "KEY=VALUE" entries back into a map. Entries without a
+// separator are not environment variables and are dropped.
+func envSliceToMap(entries []string) map[string]string {
+	envMap := make(map[string]string, len(entries))
+	for _, entry := range entries {
+		name, value, found := strings.Cut(entry, "=")
+		if !found {
+			continue
+		}
+		envMap[name] = value
+	}
+
+	return envMap
+}
+
+// joinPathList appends tail after head using the platform list separator, the
+// way PATH-like variables are extended.
+func joinPathList(head, tail string) string {
+	return fmt.Sprintf("%s%c%s", head, os.PathListSeparator, tail)
+}
+
+func formatEnvEntry(name, value string) string {
+	return fmt.Sprintf("%s=%s", name, value)
 }

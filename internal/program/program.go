@@ -1,4 +1,5 @@
-// Contains the shared data structure for a program definition.
+// Package program holds the shared data structure for a program definition and
+// the passes that resolve it: platform filtering, inheritance and variables.
 package program
 
 import "fmt"

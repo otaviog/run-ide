@@ -15,7 +15,7 @@ func findProgram(programs []Program, name string) (Program, bool) {
 }
 
 func TestResolve(t *testing.T) {
-	sample_programs := []Program{
+	samplePrograms := []Program{
 		{
 			Inherit:   "",
 			Name:      "base",
@@ -44,7 +44,7 @@ func TestResolve(t *testing.T) {
 		},
 	}
 
-	resolved, unresolved := ResolveInheritance(sample_programs)
+	resolved, unresolved := ResolveInheritance(samplePrograms)
 
 	if len(resolved) != 2 {
 		t.Errorf("Expected 2 resolved programs, but got: %d", len(resolved))

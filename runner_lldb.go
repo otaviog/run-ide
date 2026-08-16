@@ -1,23 +1,23 @@
 package runide
 
-import "run-ide/internal/program"
+import (
+	"errors"
 
-type RunnerLLDB struct{
+	"run-ide/internal/program"
+)
 
-	dapClient DapClientConfiguration
-	dapServer DapServerInstance
+// RunnerLLDB will launch a program under lldb-dap and hand the session over to
+// an external DAP client (emacs, vi). The DAP plumbing lives in internal/dap;
+// wiring it up is still pending, so Run reports that instead of pretending to
+// debug anything.
+type RunnerLLDB struct{}
+
+var ErrLLDBNotImplemented = errors.New("lldb runner is not implemented yet")
+
+func NewRunnerLLDB() (RunnerLLDB, error) {
+	return RunnerLLDB{}, nil
 }
 
-func NewRunnerLLDB() RunnerLLDB, error {
-	dapServer := Dap.LaunchServer()
-	dapClient := Dap.DapClientConfiguration {
-		port: 104
-		client: Dap.EmacsClient
-	}
-}
-
-func (r RunnerLLDB) Run(program program.Program) (RunStatus, error) {
-	if err := checkLLDBDapExists(); err != nil {
-		return RunError, err
-	}
+func (r RunnerLLDB) Run(_ program.Program) (RunStatus, error) {
+	return RunError, ErrLLDBNotImplemented
 }

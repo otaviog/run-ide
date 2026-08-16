@@ -1,3 +1,4 @@
+// Package cmd defines the run-ide command line interface.
 package cmd
 
 import (

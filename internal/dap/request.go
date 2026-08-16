@@ -1,3 +1,4 @@
+// Package dap speaks the Debug Adapter Protocol to an lldb-dap server.
 package dap
 
 type Request struct {
@@ -14,13 +15,14 @@ const (
 
 const initialSeq int = -1
 
-func InitializeDapRequest(clientId string) Request {
+// id is not named clientID so it does not shadow the package-level constant.
+func InitializeDapRequest(id string) Request {
 	return Request{
 		Seq:     initialSeq,
 		Type:    TypeRequest,
 		Command: CommandInitialize,
 		Arguments: map[string]any{
-			"clientID":        clientId,
+			"clientID":        id,
 			"adapterID":       "lldb-dap",
 			"linesStartAt1":   true,
 			"columnsStartAt1": true,
