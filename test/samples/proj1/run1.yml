@@ -1,28 +1,32 @@
-- name: program1
-  program: "path"
-  
-  args:
-    -
-  cwd: ${workspaceRoot}
-  envAppend:
-    PATH:
-  
-- name: program2
-  program:
-    vibility: hidden
-    windows: ${workspaceRoot}/sample/echo.exe
-    linux: ${workspaceRoot/sample/echo
+include: "run2.yml" 
 
-- name: program1-with-options
-  inhehint: program1
-  args: ""
 
-- inputs:
+programs:  
+  - name: list_dir
+    program: "ls"  
+    args:
+      - -l
+    cwd: ${workspaceRoot}
+    envAppend:
+      - "PATH=/usr/local/bin"
+    env:
+      - MY_ENV: "value"
+  
+  - name: clear
+    program: "cls"
+    os: linux
+    
+  - name: clear
+    program: "cls"
+    os: windows
+
+  - name: list_file
+    inherit: list_dir
+    args:
+      - ${ file1 }
+
+arguments:
     image1: image1.png
     file1: file.txt
-    vibility: listed
-    http: 
-
-- name: unit-test
   
   
