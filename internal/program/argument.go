@@ -1,12 +1,16 @@
 package program
 
-type Argument struct {
-	Value string
-}
-
-type FsItemType int
+type ArgumentType int
 
 const (
-	File FsItemType = iota
+	String ArgumentType = iota
+	Int
+	File
 	Directory
 )
+
+type Argument struct {
+	DefaultValues []string
+	Type          ArgumentType
+	Description   string
+}

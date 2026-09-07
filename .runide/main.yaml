@@ -1,0 +1,22 @@
+programs:
+  - name: "private/go"
+    program: go
+    cwd: ${workspaceRoot}
+    
+  - name: build
+    inhehint: "private/go"
+    args:
+      - build
+      - ./...
+
+  - name: test
+    inhehint: "private/go"
+    args:
+      - test
+      - ./...
+
+  - name: vet
+    inhehint: private/go
+    args:
+      - vet
+      - ./...

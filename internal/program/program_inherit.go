@@ -61,6 +61,10 @@ func applyOverrides(base Program, derived Program) Program {
 	merged.Os = derived.Os
 	merged.Definition = derived.Definition
 
+	if derived.Type != LocalRunner {
+		merged.Type = derived.Type
+	}
+
 	if derived.Path != "" {
 		merged.Path = derived.Path
 	}

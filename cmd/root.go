@@ -2,38 +2,111 @@
 package cmd
 
 import (
+	"log/slog"
 	"os"
 
 	"github.com/spf13/cobra"
+
+	runide "run-ide"
+	"run-ide/internal/config"
+	"run-ide/internal/program"
 )
 
-// rootCmd represents the base command when called without any subcommands
+var (
+	configFiles []string
+	verbose     bool
+
+	// exitCode carries the status of the program run-ide launched, so the shell
+	// sees the same code the program returned.
+	exitCode int
+)
+
 var rootCmd = &cobra.Command{
-	Use:   "run-ide",
+	Use:   "run-ide [target]",
 	Short: "An IDE to run your projects",
-	Long:  `Start to use run-ide by defining targets in your .run.yml file or .run/*.yml directory`,
-	// Uncomment the following line if your bare application
-	// has an action associated with it:
-	// Run: func(cmd *cobra.Command, args []string) { },
+	Long: `Run the targets defined in your .run.yml file or .run/*.yml directory.
+
+Called without a target, run-ide shows a picker with every target it found.`,
+	Args:          cobra.MaximumNArgs(1),
+	SilenceUsage:  true,
+	SilenceErrors: false,
+	RunE: func(_ *cobra.Command, args []string) error {
+		return runTarget(targetFrom(args))
+	},
 }
 
-// Execute adds all child commands to the root command and sets flags appropriately.
-// This is called by main.main(). It only needs to happen once to the rootCmd.
+// Execute runs the CLI. It is called by main.
 func Execute() {
-	err := rootCmd.Execute()
-	if err != nil {
+	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}
+
+	os.Exit(exitCode)
 }
 
 func init() {
-	// Here you will define your flags and configuration settings.
-	// Cobra supports persistent flags, which, if defined here,
-	// will be global for your application.
+	rootCmd.PersistentFlags().StringSliceVarP(&configFiles, "config", "c", nil,
+		"project file to load instead of discovering .run.yml (repeatable)")
+	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false,
+		"log what run-ide is doing")
 
-	// rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.run-ide.yaml)")
+	rootCmd.PersistentPreRun = func(_ *cobra.Command, _ []string) {
+		setupLogging()
+	}
 
-	// Cobra also supports local flags, which will only run
-	// when this action is called directly.
-	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	rootCmd.AddCommand(listCmd)
+	rootCmd.AddCommand(runCmd)
+}
+
+// targetFrom reads the optional target argument shared by the root command and
+// `run`, both of which accept at most one.
+func targetFrom(args []string) string {
+	if len(args) == 0 {
+		return ""
+	}
+	return args[0]
+}
+
+func setupLogging() {
+	level := slog.LevelWarn
+	if verbose {
+		level = slog.LevelDebug
+	}
+
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+}
+
+// loadProject reads the project from the files given with --config, or from
+// the ones discovered by walking up from the working directory.
+func loadProject() (*runide.Project, string, error) {
+	files := configFiles
+	if len(files) == 0 {
+		discovered, err := config.DiscoverFromCwd()
+		if err != nil {
+			return nil, "", err
+		}
+		files = discovered
+	}
+
+	workingDir, err := reducePath(files)
+	if err != nil {
+		return nil, "", err
+	}
+	slog.Debug("Loading project", "files", files, "workingDir", workingDir)
+	project, err := runide.LoadProject(files...)
+	return project, workingDir, err
+}
+
+func getVariableTable(arguments map[string]program.Argument, workingDir string) *runide.VariableTable {
+	table := runide.NewVariableTable(func(argName string) (string, bool, error) {
+		arg, foundArg := arguments[argName]
+		if foundArg {
+			// TODO: choose first value for now, let user choose when more than one
+			return arg.DefaultValues[0], true, nil
+		}
+		return "", false, nil
+	})
+
+	runide.AddDefaultVariables(&table, workingDir)
+	return &table
 }

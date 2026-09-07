@@ -16,11 +16,13 @@ func (fd FileDefinition) String() string {
 type Program struct {
 	Inherit    string            `yaml:"inherit"`
 	Name       string            `yaml:"name"`
+	Type       RunnerType        `yaml:"type"`
 	Os         OperatingSystem   `yaml:"os"`
 	Path       string            `yaml:"path"`
 	Args       []string          `yaml:"args"`
 	Cwd        string            `yaml:"cwd"`
 	EnvAppend  map[string]string `yaml:"envAppend"`
 	Env        map[string]string `yaml:"env"`
+	Visibility Visibility        `yaml:"env"`
 	Definition FileDefinition    `yaml:"-"`
 }

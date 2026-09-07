@@ -2,7 +2,9 @@ package runide
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -13,21 +15,34 @@ import (
 
 type RunLocal struct{}
 
+// Run executes prog and returns its exit status. A program that runs and exits
+// nonzero is not a run-ide failure: its status comes back with a nil error, and
+// only a launch failure (missing binary, bad cwd) returns RunError plus an
+// error.
 func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
-	var stdout, stderr bytes.Buffer
-
 	cmd := exec.Command(prog.Path, prog.Args...)
 	cmd.Dir = prog.Cwd
 	cmd.Env = buildEnv(prog.Env, prog.EnvAppend)
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
 
-	slog.Info("Running program", "program", prog.Name, "path", prog.Path, "args", prog.Args, "cwd", prog.Cwd, "env", cmd.Env)
+	// stderr is streamed and captured at once, so the user sees it live and a
+	// launch failure can still quote what the program said before dying.
+	var stderr bytes.Buffer
+	cmd.Stderr = io.MultiWriter(os.Stderr, &stderr)
+
+	slog.Debug("Running program", "program", prog.Name, "path", prog.Path, "args", prog.Args, "cwd", prog.Cwd)
+
 	err := cmd.Run()
+
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		return RunStatus(exitErr.ExitCode()), nil
+	}
 	if err != nil {
 		EmitRunError(prog, err, stderr.String())
-		slog.Error("Failed to run program", "error", err, "stderr", stderr.String())
-		return RunError, err
+		slog.Error("Failed to run program", "error", err)
+		return RunError, fmt.Errorf("run %s: %w", prog.Name, err)
 	}
 
 	return RunStatus(cmd.ProcessState.ExitCode()), nil

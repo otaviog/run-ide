@@ -1,0 +1,21 @@
+programs:
+  - name: "media/transcoder"
+    inherit: "private/common"
+    program: "${workspaceFolder}/build/${cmakeConfigPreset}/src/media/apps/transcoder"
+    args: ${arg:videoPath}
+
+  - name: "media/player/file"
+    inherit: "private/common"
+    program: "${workspaceFolder}/build/${cmakeConfigPreset}/src/media/apps/media_player"
+    args: ${arg:videoPath}
+
+  arguments:
+    - name: "videoPath"
+      type: "string"
+      description: "Enter video path"
+      default:
+        - "${workspaceFolder}/tests/data/video/head-pose-face-detection-male.mp4"
+
+
+
+      
