@@ -29,8 +29,9 @@ var reg register = register{
 //
 // EXERCISE 2 — interfaces and the typed-nil trap (see EXERCISES.md).
 // Return RunLocal for program.LocalRunner, RunnerCatch2 for
-// program.Catch2Runner, RunnerLLDB for program.LLDBRunner, and for anything
-// else return a nil Runner plus an error. Getting the nil case right is the
+// program.Catch2Runner, RunnerLLDB for program.LLDBRunner, RunnerEmacsDAP for
+// program.EmacsDAPRunner, and for anything else return a nil Runner plus an
+// error. Getting the nil case right is the
 // whole point: read the exercise notes before you write it.
 // Run: go test ./... -run TestRunnerFor
 func RunnerFor(prog program.Program) (Runner, error) {
@@ -52,6 +53,8 @@ func RunnerFor(prog program.Program) (Runner, error) {
 		runner = lldb
 	case program.Catch2Runner:
 		runner = RunnerCatch2{}
+	case program.EmacsDAPRunner:
+		runner = RunnerEmacsDAP{}
 	default:
 		return nil, fmt.Errorf("no runner for type %s", prog.Type)
 	}
