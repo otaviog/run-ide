@@ -81,7 +81,10 @@ func setupLogging() {
 	} else {
 		// The log file always keeps full detail, independent of --verbose:
 		// it exists so a quiet run can still be diagnosed after the fact.
-		handlers = append(handlers, slog.NewTextHandler(logFile, &slog.HandlerOptions{Level: slog.LevelDebug}))
+		// JSON, not text, so it lines up with lnav's builtin "bunyan" format
+		// (same time/level/msg field names) instead of its low-confidence
+		// logfmt guesser, which mis-parses some of our lines.
+		handlers = append(handlers, slog.NewJSONHandler(logFile, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
 
 	slog.SetDefault(slog.New(newMultiHandler(handlers...)))
@@ -100,7 +103,7 @@ func loadProject() (*runide.Project, string, error) {
 		files = discovered
 	}
 
-	workingDir, err := reducePath(files)
+	workingDir, err := reducePath(configDirs(files))
 	if err != nil {
 		return nil, "", err
 	}

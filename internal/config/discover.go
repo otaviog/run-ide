@@ -10,12 +10,12 @@ import (
 
 const (
 	singleFileName = ".run-ide.yml"
-	directoryName  = ".run-ide"
+	DirectoryName  = ".run-ide"
 )
 
 // ErrNoConfig is returned when no project definition is reachable from the
 // starting directory. Callers can match it with errors.Is.
-var ErrNoConfig = fmt.Errorf("no %f or %f directory found", singleFileName, directoryName)
+var ErrNoConfig = fmt.Errorf("no %s or %s directory found", singleFileName, DirectoryName)
 
 // Discover walks startDir and its parents looking for a project definition,
 // stopping at the first directory that holds one. A .run.yml yields that single
@@ -61,7 +61,7 @@ func discoverIn(dir string) ([]string, error) {
 		return []string{single}, nil
 	}
 
-	runDir := filepath.Join(dir, directoryName)
+	runDir := filepath.Join(dir, DirectoryName)
 	info, err := os.Stat(runDir)
 	if err != nil || !info.IsDir() {
 		return nil, nil

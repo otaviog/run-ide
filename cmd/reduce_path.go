@@ -4,7 +4,34 @@ import (
 	"log/slog"
 	"path/filepath"
 	"strings"
+
+	"run-ide/internal/config"
 )
+
+// configDirs maps each config file to the directory that should serve as
+// ${workspaceRoot}, so reducePath computes their common ANCESTOR DIRECTORY
+// rather than treating a lone or duplicated file path as if it were already
+// a directory (${workspaceRoot} must be a directory: exec.Cmd.Dir rejects a
+// file with ENOTDIR).
+func configDirs(files []string) []string {
+	dirs := make([]string, len(files))
+	for i, file := range files {
+		dirs[i] = workspaceDir(file)
+	}
+	return dirs
+}
+
+// workspaceDir returns the directory a config file's own directory sits in,
+// unless that directory is a .run-ide directory (the directory form of
+// config discovery): .run-ide holds the project's config files, it isn't
+// the project itself, so its parent is the real workspace root.
+func workspaceDir(file string) string {
+	dir := filepath.Dir(file)
+	if filepath.Base(dir) == config.DirectoryName {
+		return filepath.Dir(dir)
+	}
+	return dir
+}
 
 func reducePath(paths []string) (string, error) {
 	pathsSplit, err := splitIntoAbsPaths(paths)
