@@ -23,6 +23,7 @@ func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
 	cmd := exec.Command(prog.Path, prog.Args...)
 	cmd.Dir = prog.Cwd
 	cmd.Env = buildEnv(prog.Env, prog.EnvAppend)
+	slog.Debug("Running command", "cmd", cmd.String())
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 
