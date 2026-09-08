@@ -1,22 +1,22 @@
 programs:
   - name: "private/go"
-    program: go
+    path: go
     cwd: ${workspaceRoot}
     
   - name: build
-    inhehint: "private/go"
+    inherit: "private/go"
     args:
       - build
       - ./...
 
   - name: test
-    inhehint: "private/go"
+    inherit: "private/go"
     args:
       - test
       - ./...
 
   - name: vet
-    inhehint: private/go
+    inherit: private/go
     args:
       - vet
       - ./...

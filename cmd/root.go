@@ -68,12 +68,24 @@ func targetFrom(args []string) string {
 }
 
 func setupLogging() {
-	level := slog.LevelWarn
+	stderrLevel := slog.LevelWarn
 	if verbose {
-		level = slog.LevelDebug
+		stderrLevel = slog.LevelDebug
+	}
+	handlers := []slog.Handler{
+		slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: stderrLevel}),
 	}
 
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+	if logFile, err := openLogFile(); err != nil {
+		slog.Warn("could not open log file, logging to stderr only", "path", logFilePath(), "error", err)
+	} else {
+		// The log file always keeps full detail, independent of --verbose:
+		// it exists so a quiet run can still be diagnosed after the fact.
+		handlers = append(handlers, slog.NewTextHandler(logFile, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	}
+
+	slog.SetDefault(slog.New(newMultiHandler(handlers...)))
+	slog.Info("=== Starting new session ===")
 }
 
 // loadProject reads the project from the files given with --config, or from

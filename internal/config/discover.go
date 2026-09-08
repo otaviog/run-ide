@@ -2,21 +2,20 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
 )
 
+const (
+	singleFileName = ".run-ide.yml"
+	directoryName  = ".run-ide"
+)
+
 // ErrNoConfig is returned when no project definition is reachable from the
 // starting directory. Callers can match it with errors.Is.
-var ErrNoConfig = errors.New("no .run.yml or .run/ directory found")
-
-const (
-	singleFileName = ".run.yml"
-	directoryName  = ".run"
-)
+var ErrNoConfig = fmt.Errorf("no %f or %f directory found", singleFileName, directoryName)
 
 // Discover walks startDir and its parents looking for a project definition,
 // stopping at the first directory that holds one. A .run.yml yields that single
