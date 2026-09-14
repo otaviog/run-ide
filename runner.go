@@ -26,14 +26,6 @@ var reg register = register{
 }
 
 // RunnerFor picks the runner that executes prog, based on its `type` key.
-//
-// EXERCISE 2 — interfaces and the typed-nil trap (see EXERCISES.md).
-// Return RunLocal for program.LocalRunner, RunnerCatch2 for
-// program.Catch2Runner, RunnerLLDB for program.LLDBRunner, RunnerEmacsDAP for
-// program.EmacsDAPRunner, and for anything else return a nil Runner plus an
-// error. Getting the nil case right is the
-// whole point: read the exercise notes before you write it.
-// Run: go test ./... -run TestRunnerFor
 func RunnerFor(prog program.Program) (Runner, error) {
 	reg.mu.Lock()
 	defer reg.mu.Unlock()
