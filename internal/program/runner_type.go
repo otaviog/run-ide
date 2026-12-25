@@ -13,15 +13,13 @@ type RunnerType int
 const (
 	LocalRunner RunnerType = iota
 	Catch2Runner
-	LLDBRunner
-	EmacsDAPRunner
+	GoRunner
 )
 
 var runnerTypeNames = map[string]RunnerType{
-	"local":     LocalRunner,
-	"catch2":    Catch2Runner,
-	"lldb":      LLDBRunner,
-	"emacs-dap": EmacsDAPRunner,
+	"local":  LocalRunner,
+	"catch2": Catch2Runner,
+	"go":     GoRunner,
 }
 
 func (rt RunnerType) String() string {

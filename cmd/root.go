@@ -11,9 +11,9 @@ import (
 	"run-ide/internal/program"
 )
 
-// cli is the root command grammar. list and run are the only real
+// cli is the root command grammar. list, run and debug are the
 // subcommands; run is also the default, so a bare target name (anything that
-// isn't "list") is treated as `run-ide run <target>` the way it was under
+// isn't a subcommand) is treated as `run-ide run <target>` the way it was under
 // cobra's shared root/run Args handling.
 type cli struct {
 	Config  []string `short:"c" name:"config" help:"project file to load instead of discovering .run.yml (repeatable)"`
@@ -21,6 +21,8 @@ type cli struct {
 
 	List listCmd `cmd:"" help:"List the targets defined in the project"`
 	Run  runCmd  `cmd:"" default:"withargs" help:"Run a target, picking one interactively when none is given"`
+
+	Debug debugCmd `cmd:"" help:"Debug a target in an editor, picking one interactively when none is given"`
 }
 
 // Execute runs the CLI. It is called by main.

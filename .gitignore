@@ -5,3 +5,4 @@
 .claude/settings.local.json
 CLAUDE.local.md
 .projectile
+cmd/run-ide/run-ide

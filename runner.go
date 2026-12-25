@@ -37,16 +37,10 @@ func RunnerFor(prog program.Program) (Runner, error) {
 	switch prog.Type {
 	case program.LocalRunner:
 		runner = RunLocal{}
-	case program.LLDBRunner:
-		lldb, err := NewRunnerLLDB()
-		if err != nil {
-			return nil, err
-		}
-		runner = lldb
 	case program.Catch2Runner:
 		runner = RunnerCatch2{}
-	case program.EmacsDAPRunner:
-		runner = RunnerEmacsDAP{}
+	case program.GoRunner:
+		runner = RunnerGo{}
 	default:
 		return nil, fmt.Errorf("no runner for type %s", prog.Type)
 	}

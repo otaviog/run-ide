@@ -65,6 +65,8 @@ func applyOverrides(base Program, derived Program) Program {
 		merged.Type = derived.Type
 	}
 
+	merged.RunnerParams = inheritRunnerParams(base, derived)
+
 	if derived.Path != "" {
 		merged.Path = derived.Path
 	}
