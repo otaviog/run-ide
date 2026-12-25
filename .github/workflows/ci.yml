@@ -11,23 +11,32 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The toolchain lives in this image, not on the runner, so the gate is the
+  # same on the home server and on GitHub-hosted machines.
+  CI_IMAGE: ghcr.io/${{ github.repository }}/ci:latest
+
 jobs:
   check:
     name: Build, vet, test & lint
-    runs-on: ubuntu-latest
+    # The CI machine is your own runner (e.g. the home server), not a
+    # GitHub-hosted one. A self-hosted runner matches the labels it registered
+    # with; add a custom label via `config.sh --labels` to pin a specific
+    # machine if you run more than one.
+    runs-on: [self-hosted, linux]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-          cache: true
+      - name: Prepare CI image
+        run: |
+          # Prefer the published image; fall back to building it from the repo
+          # so a first run (or an offline runner) still works.
+          docker pull "$CI_IMAGE" 2>/dev/null || docker build -t "$CI_IMAGE" ci/
 
       - name: gofmt
         run: |
-          unformatted=$(gofmt -l .)
+          unformatted=$(docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" gofmt -l .)
           if [ -n "$unformatted" ]; then
             echo "The following files are not gofmt'd:"
             echo "$unformatted"
@@ -35,22 +44,20 @@ jobs:
           fi
 
       - name: Vet
-        run: go vet ./...
+        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go vet ./...
 
       - name: Build
-        run: go build ./...
+        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go build ./...
 
       - name: Test
-        run: go test ./...
+        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go test ./...
 
       - name: Lint
-        uses: golangci/golangci-lint-action@v10
-        with:
-          version: v2.16.0
+        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" golangci-lint run ./...
 
   version-bump:
     name: Version bump
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - name: Checkout
         uses: actions/checkout@v7

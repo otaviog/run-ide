@@ -20,3 +20,20 @@ programs:
     args:
       - vet
       - ./...
+
+  # Debuggable targets: `run-ide debug cli`
+  - name: cli
+    type: go
+    program: ./cmd/run-ide
+    cwd: ${workspaceRoot}
+    args:
+      - list
+
+  - name: unit-tests
+    type: go
+    runner_params:
+      mode: test
+    program: .
+    cwd: ${workspaceRoot}
+    args:
+      - -v
