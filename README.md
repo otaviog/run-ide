@@ -16,6 +16,28 @@ $ run-ide debug target --with emacs
 $ run-ide target --mode catch2
 ```
 
+## Arguments
+
+Values to choose at launch. The key is the name, and may contain slashes:
+
+```yaml
+arguments:
+  video/someScene:
+    type: file # string (default), int, file or directory
+    default: [data/a.mp4, data/b.mp4]
+    description: scene to process
+
+programs:
+  - name: process
+    program: ${workspaceRoot}/build/process
+    args: ["${arg:video/someScene}"]
+```
+
+With several defaults run-ide shows a picker, with one it uses it, and with none
+it asks you to type a value. `--arg video/someScene=data/c.mp4` skips the
+question. Defaults may use variables such as `${workspaceRoot}` (or its alias
+`${workspaceFolder}`) and `${env:HOME}`, but not other arguments. Relative `file` and `directory` values start at the workspace root.
+
 ## Debugging
 
 `run-ide debug` hands the target to your editor, which runs the debugger and
@@ -37,6 +59,17 @@ programs:
 
 `program` is a single package, so `./...` is rejected. In `test` mode, `args`
 takes the usual flags, such as `[-run, TestFoo, -v]`.
+
+C and C++ targets need no special type. Build them with `-g`:
+
+```yaml
+  - name: app
+    program: ${workspaceRoot}/build/app
+    cwd: ${workspaceRoot}
+```
+
+With `type: catch2`, both `run-ide run` and `run-ide debug` first ask which test
+cases to use. Press `/` to filter by name or tag.
 
 ### Emacs
 

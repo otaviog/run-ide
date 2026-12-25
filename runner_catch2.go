@@ -9,14 +9,20 @@ import (
 	"run-ide/internal/tui"
 )
 
-// RunnerCatch2 lists the test cases of a Catch2 binary, lets the user pick
-// which ones to run in a TUI, then runs the binary with those names as
-// arguments. Catch2 treats each positional argument as a test spec, so passing
-// several of them runs all of them.
-type RunnerCatch2 struct{}
+// RunnerCatch2 lets the user pick test cases of a Catch2 binary, then hands the
+// binary to Next with arguments that select them. Next decides what happens to
+// it: RunLocal runs the tests, RunnerDebug debugs them.
+type RunnerCatch2 struct {
+	Next Runner
+}
 
 func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
-	cases, err := catch2.ListTests(prog.Path)
+	prog, err := resolveNativeProgram(prog)
+	if err != nil {
+		return RunError, err
+	}
+
+	cases, err := catch2.ListTests(prog.Path, prog.Cwd, buildEnv(prog.Env, prog.EnvAppend))
 	if err != nil {
 		return RunError, err
 	}
@@ -33,13 +39,13 @@ func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
 		return 0, nil
 	}
 
-	return RunLocal{}.Run(withTestArgs(prog, names))
+	return r.Next.Run(withTestSpec(prog, names))
 }
 
-// withTestArgs returns a copy of prog with the chosen test names appended to
-// its arguments. The slice is cloned because append would otherwise be free to
-// write into the array the project still holds.
-func withTestArgs(prog program.Program, names []string) program.Program {
-	prog.Args = append(slices.Clone(prog.Args), names...)
+// withTestSpec returns a copy of prog whose arguments select the tests called
+// names. The slice is cloned because append would otherwise be free to write
+// into the array the project still holds.
+func withTestSpec(prog program.Program, names []string) program.Program {
+	prog.Args = append(slices.Clone(prog.Args), catch2.TestSpec(names))
 	return prog
 }

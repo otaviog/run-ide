@@ -38,7 +38,7 @@ func RunnerFor(prog program.Program) (Runner, error) {
 	case program.LocalRunner:
 		runner = RunLocal{}
 	case program.Catch2Runner:
-		runner = RunnerCatch2{}
+		runner = RunnerCatch2{Next: RunLocal{}}
 	case program.GoRunner:
 		runner = RunnerGo{}
 	default:

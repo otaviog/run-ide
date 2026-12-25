@@ -20,7 +20,7 @@ include:
   - extra/more.yml
 arguments:
   config:
-    defaultvalues: [debug]
+    default: [debug]
 programs:
   - name: base
     program: /usr/bin/base

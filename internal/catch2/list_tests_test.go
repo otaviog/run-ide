@@ -73,3 +73,36 @@ func TestParseTestListNoTrailingNewline(t *testing.T) {
 		t.Errorf("Expected one case named 'only test', but got: %+v", cases)
 	}
 }
+
+// TestParseTestListWrappedName uses real Catch2 v2 output, which wraps long
+// names, and a name that looks like a tag.
+func TestParseTestListWrappedName(t *testing.T) {
+	cases, err := ParseTestList("All available test cases:\n  a long name that goes past the\n    column limit\n      [long]\n  [odd] name\n2 test cases\n")
+	if err != nil {
+		t.Fatalf("Expected no error, but got: %v", err)
+	}
+	want := []TestCase{
+		{Name: "a long name that goes past the column limit", Tags: []string{"long"}},
+		{Name: "[odd] name"},
+	}
+	if !reflect.DeepEqual(cases, want) {
+		t.Errorf("Expected %+v, but got: %+v", want, cases)
+	}
+}
+
+func TestParseListOutputXML(t *testing.T) {
+	const output = `log line printed by a static initializer
+<?xml version="1.0" encoding="UTF-8"?>
+<MatchingTests>
+  <TestCase><Name>a &lt; b, c</Name><ClassName/><Tags>[x][y]</Tags><SourceInfo><File>a.cpp</File><Line>1</Line></SourceInfo></TestCase>
+  <TestCase><Name>untagged</Name><ClassName/><Tags/></TestCase>
+</MatchingTests>
+`
+	cases, err := parseListOutput([]byte(output))
+	if err != nil {
+		t.Fatalf("Expected no error, but got: %v", err)
+	}
+	if len(cases) != 2 || cases[0].Name != "a < b, c" || !reflect.DeepEqual(cases[0].Tags, []string{"x", "y"}) || len(cases[1].Tags) != 0 {
+		t.Errorf("Unexpected cases: %+v", cases)
+	}
+}

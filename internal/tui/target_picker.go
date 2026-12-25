@@ -7,7 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-// TargetPicker lets the user choose one target from the project.
+// TargetPicker lets the user choose one name from a list: a target of the
+// project, or the value of an argument.
 //
 // This is the reference model: read it before writing TestPicker. Bubble Tea
 // follows the Elm architecture, three methods and nothing else:
@@ -23,14 +24,16 @@ import (
 // nothing. That is the same copy-semantics trap as DapServer.seq, wearing a
 // different hat.
 type TargetPicker struct {
+	title  string
 	names  []string
 	cursor int
 	chosen string
 	quit   bool
+	height int // Terminal rows, 0 until the first tea.WindowSizeMsg.
 }
 
-func NewTargetPicker(names []string) TargetPicker {
-	return TargetPicker{names: names}
+func NewTargetPicker(title string, names []string) TargetPicker {
+	return TargetPicker{title: title, names: names}
 }
 
 // RunTargetPicker shows the picker and blocks until the user chooses or quits.
@@ -39,17 +42,21 @@ func RunTargetPicker(names []string) (string, error) {
 	if len(names) == 0 {
 		return "", fmt.Errorf("no targets to choose from")
 	}
+	return RunChoicePicker("Select a target", names)
+}
 
-	final, err := tea.NewProgram(NewTargetPicker(names)).Run()
+// RunChoicePicker is RunTargetPicker for any list of names.
+func RunChoicePicker(title string, names []string) (string, error) {
+	final, err := tea.NewProgram(NewTargetPicker(title, names)).Run()
 	if err != nil {
-		return "", fmt.Errorf("run target picker: %w", err)
+		return "", fmt.Errorf("run picker: %w", err)
 	}
 
 	// Run returns the model as a tea.Model interface, so it has to be asserted
 	// back to the concrete type to read the choice out of it.
 	picker, ok := final.(TargetPicker)
 	if !ok {
-		return "", fmt.Errorf("target picker returned an unexpected model %T", final)
+		return "", fmt.Errorf("picker returned an unexpected model %T", final)
 	}
 
 	return picker.chosen, nil
@@ -60,6 +67,11 @@ func (m TargetPicker) Init() tea.Cmd {
 }
 
 func (m TargetPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if size, ok := msg.(tea.WindowSizeMsg); ok {
+		m.height = size.Height
+		return m, nil
+	}
+
 	keyMsg, ok := msg.(tea.KeyMsg)
 	if !ok {
 		return m, nil
@@ -90,15 +102,16 @@ func (m TargetPicker) View() string {
 	}
 
 	var view strings.Builder
-	view.WriteString(titleStyle.Render("Select a target to run"))
+	view.WriteString(titleStyle.Render(m.title))
 	view.WriteString("\n\n")
 
-	for i, name := range m.names {
-		view.WriteString(renderRow(name, i == m.cursor))
+	first, last := visibleRange(m.cursor, len(m.names), m.height-chromeHeight)
+	for i := first; i < last; i++ {
+		view.WriteString(renderRow(m.names[i], i == m.cursor))
 		view.WriteString("\n")
 	}
 
-	view.WriteString(helpStyle.Render("↑/k up · ↓/j down · enter run · q quit"))
+	view.WriteString(helpStyle.Render("↑/k up · ↓/j down · enter confirm · q quit"))
 	return view.String()
 }
 
