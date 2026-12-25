@@ -16,15 +16,29 @@ type RunnerCatch2 struct {
 	Next Runner
 }
 
+// catch2Params is the `runner_params` of a `type: catch2` target.
+type catch2Params struct {
+	// Filter is a Catch2 test spec that limits which tests are offered.
+	Filter string `yaml:"filter"`
+}
+
 func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
+	var params catch2Params
+	if err := prog.RunnerParams.Decode(&params); err != nil {
+		return RunError, fmt.Errorf("%s: %w", prog.Name, err)
+	}
+
 	prog, err := resolveNativeProgram(prog)
 	if err != nil {
 		return RunError, err
 	}
 
-	cases, err := catch2.ListTests(prog.Path, prog.Cwd, buildEnv(prog.Env, prog.EnvAppend))
+	cases, err := catch2.ListTests(prog.Path, params.Filter, prog.Cwd, buildEnv(prog.Env, prog.EnvAppend))
 	if err != nil {
 		return RunError, err
+	}
+	if len(cases) == 0 && params.Filter != "" {
+		return RunError, fmt.Errorf("%s has no test cases matching the filter %s", prog.Name, params.Filter)
 	}
 	if len(cases) == 0 {
 		return RunError, fmt.Errorf("%s reported no test cases", prog.Name)

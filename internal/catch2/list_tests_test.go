@@ -3,6 +3,8 @@ package catch2
 import (
 	"reflect"
 	"testing"
+
+	"run-ide/internal/unittest"
 )
 
 const sampleOutput = `All available test cases:
@@ -81,7 +83,7 @@ func TestParseTestListWrappedName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expected no error, but got: %v", err)
 	}
-	want := []TestCase{
+	want := []unittest.TestCase{
 		{Name: "a long name that goes past the column limit", Tags: []string{"long"}},
 		{Name: "[odd] name"},
 	}

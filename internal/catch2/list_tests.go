@@ -9,19 +9,20 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+
+	"run-ide/internal/unittest"
 )
 
-// TestCase is one Catch2 test case as reported by --list-tests.
-type TestCase struct {
-	Name string
-	Tags []string
-}
-
 // ListTests runs the Catch2 binary at path, in the given directory and
-// environment, and returns the test cases it reports.
-func ListTests(path, cwd string, env []string) ([]TestCase, error) {
+// environment, and returns the test cases it reports. filter is a Catch2 test
+// spec, such as `[math]~[slow]`; when empty, every test is listed.
+func ListTests(path, filter, cwd string, env []string) ([]unittest.TestCase, error) {
 	// Catch2 v3 honors the xml reporter here; v2 ignores it and prints text.
-	cmd := exec.Command(path, "--list-tests", "--reporter", "xml")
+	args := []string{"--list-tests", "--reporter", "xml"}
+	if filter != "" {
+		args = append(args, filter)
+	}
+	cmd := exec.Command(path, args...)
 	cmd.Dir = cwd
 	cmd.Env = env
 
@@ -45,14 +46,14 @@ func ListTests(path, cwd string, env []string) ([]TestCase, error) {
 
 // parseListOutput skips whatever the binary prints before the XML document, and
 // falls back to the text format when there is none.
-func parseListOutput(output []byte) ([]TestCase, error) {
+func parseListOutput(output []byte) ([]unittest.TestCase, error) {
 	if start := bytes.Index(output, []byte("<?xml")); start >= 0 {
 		return parseXMLTestList(output[start:])
 	}
 	return ParseTestList(string(output))
 }
 
-func parseXMLTestList(document []byte) ([]TestCase, error) {
+func parseXMLTestList(document []byte) ([]unittest.TestCase, error) {
 	var list struct {
 		TestCases []struct {
 			Name string `xml:"Name"`
@@ -65,9 +66,9 @@ func parseXMLTestList(document []byte) ([]TestCase, error) {
 		return nil, fmt.Errorf("parse xml test list: %w", err)
 	}
 
-	cases := make([]TestCase, 0, len(list.TestCases))
+	cases := make([]unittest.TestCase, 0, len(list.TestCases))
 	for _, testCase := range list.TestCases {
-		cases = append(cases, TestCase{Name: testCase.Name, Tags: splitTags(testCase.Tags)})
+		cases = append(cases, unittest.TestCase{Name: testCase.Name, Tags: splitTags(testCase.Tags)})
 	}
 	return cases, nil
 }
@@ -88,8 +89,8 @@ const (
 //
 // Indentation is what tells a name, its continuation and its tags apart. Lines
 // without any are headers.
-func ParseTestList(output string) ([]TestCase, error) {
-	cases := []TestCase{}
+func ParseTestList(output string) ([]unittest.TestCase, error) {
+	cases := []unittest.TestCase{}
 	for line := range strings.Lines(output) {
 		text := strings.TrimSpace(line)
 		indent := len(line) - len(strings.TrimLeft(line, " "))
@@ -97,7 +98,7 @@ func ParseTestList(output string) ([]TestCase, error) {
 			continue
 		}
 		if indent == nameIndent {
-			cases = append(cases, TestCase{Name: text})
+			cases = append(cases, unittest.TestCase{Name: text})
 			continue
 		}
 

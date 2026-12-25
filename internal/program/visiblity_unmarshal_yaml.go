@@ -18,7 +18,7 @@ func (o *Visibility) UnmarshalYAML(value *yaml.Node) error {
 	case "private":
 		*o = Private
 	default:
-		return fmt.Errorf("unsupported operating system: %s", str)
+		return fmt.Errorf("unsupported visibility: %s", str)
 	}
 	return nil
 }

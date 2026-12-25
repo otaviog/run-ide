@@ -8,11 +8,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"run-ide/internal/catch2"
+	"run-ide/internal/unittest"
 )
 
 func samplePicker() TestPicker {
-	return NewTestPicker([]catch2.TestCase{
+	return NewTestPicker([]unittest.TestCase{
 		{Name: "vector capacity grows", Tags: []string{"vector", "growth"}},
 		{Name: "plain test with no tags"},
 		{Name: "factorial of 0 is 1", Tags: []string{"math"}},
@@ -175,7 +175,7 @@ func TestTestPickerNoMatchDoesNotAccept(t *testing.T) {
 }
 
 func TestTestPickerScrollsToCursor(t *testing.T) {
-	cases := make([]catch2.TestCase, 100)
+	cases := make([]unittest.TestCase, 100)
 	for i := range cases {
 		cases[i].Name = fmt.Sprintf("case-%d %s", i, strings.Repeat("x", 80))
 	}

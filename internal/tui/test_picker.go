@@ -7,16 +7,16 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"run-ide/internal/catch2"
+	"run-ide/internal/unittest"
 )
 
-// TestPicker lets the user choose which Catch2 test cases to run.
+// TestPicker lets the user choose which test cases to run.
 //
 // It is TargetPicker with a set instead of a single choice, plus a filter: the
 // cursor walks the rows the filter lets through, every row carries a checkbox,
 // and enter accepts all of the ticked ones at once.
 type TestPicker struct {
-	cases     []catch2.TestCase
+	cases     []unittest.TestCase
 	selected  map[int]bool // Keyed by index in cases, so filtering keeps it.
 	visible   []int        // Indexes in cases of the rows matching filter.
 	cursor    int          // Index in visible.
@@ -28,19 +28,19 @@ type TestPicker struct {
 	quit      bool
 }
 
-func NewTestPicker(cases []catch2.TestCase) TestPicker {
+func NewTestPicker(cases []unittest.TestCase) TestPicker {
 	picker := TestPicker{cases: cases, selected: make(map[int]bool, len(cases))}
 	return picker.withFilter("")
 }
 
 // RunTestPicker shows the picker and blocks until the user accepts or quits.
 // A nil result means the user quit without choosing anything.
-func RunTestPicker(cases []catch2.TestCase) ([]string, error) {
+func RunTestPicker(cases []unittest.TestCase) ([]string, error) {
 	if len(cases) == 0 {
 		return nil, fmt.Errorf("no test cases to choose from")
 	}
 
-	final, err := tea.NewProgram(NewTestPicker(cases)).Run()
+	final, err := tea.NewProgram(NewTestPicker(sortedCases(cases))).Run()
 	if err != nil {
 		return nil, fmt.Errorf("run test picker: %w", err)
 	}
@@ -250,7 +250,7 @@ func visibleRange(cursor, count, size int) (first, last int) {
 
 // SelectedNames lists the chosen test names in list order. It walks the cases
 // rather than the map because map iteration order is random in Go, and the
-// order here ends up on the Catch2 command line.
+// order here ends up on the command line of the test binary.
 func (m TestPicker) SelectedNames() []string {
 	names := make([]string, 0, len(m.selected))
 	for i, testCase := range m.cases {

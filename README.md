@@ -16,6 +16,21 @@ $ run-ide debug target --with emacs
 $ run-ide target --mode catch2
 ```
 
+## Private targets
+
+A target with `visibility: private` is left out of the picker and of
+`run-ide list`. Use it for bases. Targets that inherit from it stay public.
+
+```yaml
+programs:
+  - name: private/base
+    visibility: private
+    cwd: ${workspaceRoot}
+  - name: app
+    inherit: private/base
+    program: ./build/app
+```
+
 ## Arguments
 
 Values to choose at launch. The key is the name, and may contain slashes:
@@ -70,6 +85,17 @@ C and C++ targets need no special type. Build them with `-g`:
 
 With `type: catch2`, both `run-ide run` and `run-ide debug` first ask which test
 cases to use. Press `/` to filter by name or tag.
+
+To offer only some of them, set `filter` to a Catch2 test spec. Keep the quotes:
+without them YAML reads `[media]` as a list.
+
+```yaml
+  - name: media-tests
+    type: catch2
+    program: ${workspaceRoot}/build/tests
+    runner_params:
+      filter: "[media]~[slow]" # tagged media, but not slow
+```
 
 ### Emacs
 

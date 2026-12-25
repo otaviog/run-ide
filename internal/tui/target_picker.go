@@ -42,10 +42,11 @@ func RunTargetPicker(names []string) (string, error) {
 	if len(names) == 0 {
 		return "", fmt.Errorf("no targets to choose from")
 	}
-	return RunChoicePicker("Select a target", names)
+	return RunChoicePicker("Select a target", sortedNames(names))
 }
 
-// RunChoicePicker is RunTargetPicker for any list of names.
+// RunChoicePicker is RunTargetPicker for any list of names. It keeps their
+// order, since the first default of an argument is the preferred one.
 func RunChoicePicker(title string, names []string) (string, error) {
 	final, err := tea.NewProgram(NewTargetPicker(title, names)).Run()
 	if err != nil {

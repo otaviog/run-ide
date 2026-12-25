@@ -16,10 +16,23 @@ type Project struct {
 	Arguments map[string]program.Argument
 }
 
-// Names lists every target name, in declaration order.
-func (p *Project) Names() []string {
-	names := make([]string, 0, len(p.Programs))
+// PublicPrograms returns the targets to offer to the user, in declaration
+// order. FindProgram still finds the private ones.
+func (p *Project) PublicPrograms() []program.Program {
+	public := make([]program.Program, 0, len(p.Programs))
 	for _, prog := range p.Programs {
+		if prog.Visibility == program.Public {
+			public = append(public, prog)
+		}
+	}
+	return public
+}
+
+// Names lists the names of the public targets, in declaration order.
+func (p *Project) Names() []string {
+	programs := p.PublicPrograms()
+	names := make([]string, 0, len(programs))
+	for _, prog := range programs {
 		names = append(names, prog.Name)
 	}
 	return names
