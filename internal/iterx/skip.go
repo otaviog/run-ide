@@ -8,7 +8,7 @@ func Skip[T any](seq iter.Seq[T], n int) iter.Seq[T] {
 
 		for v := range seq {
 			if i < n {
-				i += 1
+				i++
 				continue
 			}
 

@@ -7,7 +7,7 @@ import (
 func ResolveVariables(prog program.Program, table *VariableTable) (program.Program, error) {
 	newProg := prog
 
-	newProg.Args = make([]string, 0)
+	newProg.Args = make([]string, 0, len(prog.Args))
 	for _, arg := range prog.Args {
 		staged, err := table.StageString(arg)
 		if err != nil {
@@ -16,16 +16,17 @@ func ResolveVariables(prog program.Program, table *VariableTable) (program.Progr
 		newProg.Args = append(newProg.Args, staged)
 	}
 
-	if cwd, err := table.StageString(prog.Cwd); err == nil {
-		newProg.Cwd = cwd
-	} else {
+	cwd, err := table.StageString(prog.Cwd)
+	if err != nil {
 		return program.Program{}, err
 	}
-	if path, err := table.StageString(prog.Path); err == nil {
-		newProg.Path = path
-	} else {
+	newProg.Cwd = cwd
+
+	path, err := table.StageString(prog.Path)
+	if err != nil {
 		return program.Program{}, err
 	}
+	newProg.Path = path
 
 	return newProg, nil
 }

@@ -50,6 +50,37 @@ func TestReducePathMakesRelativePathsAbsolute(t *testing.T) {
 	}
 }
 
+// TestConfigDirsStripsFilenames covers two ${workspaceRoot} regressions:
+// loadProject used to feed reducePath the config files themselves, so with a
+// single config file ${workspaceRoot} pointed at that file rather than its
+// directory (exec.Cmd.Dir then failed with ENOTDIR); and a file discovered
+// inside a .run-ide directory used to leave ${workspaceRoot} at .run-ide
+// itself instead of climbing to the project root it lives in.
+func TestConfigDirsStripsFilenames(t *testing.T) {
+	tests := []struct {
+		name  string
+		files []string
+		want  []string
+	}{
+		{"single file", []string{"/a/b/main.yml"}, []string{"/a/b"}},
+		{"duplicated file", []string{"/a/b/main.yml", "/a/b/main.yml"}, []string{"/a/b", "/a/b"}},
+		{"files in same directory", []string{"/a/b/x.yml", "/a/b/y.yml"}, []string{"/a/b", "/a/b"}},
+		{"empty input", []string{}, []string{}},
+		{".run-ide directory climbs to its parent", []string{"/a/b/.run-ide/main.yml"}, []string{"/a/b"}},
+		{"multiple files under .run-ide all climb", []string{"/a/b/.run-ide/x.yml", "/a/b/.run-ide/y.yml"}, []string{"/a/b", "/a/b"}},
+		{"single .run-ide.yml file is unaffected", []string{"/a/b/.run-ide.yml"}, []string{"/a/b"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := configDirs(tt.files)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("configDirs(%q) = %q, want %q", tt.files, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestSplitIntoAbsPaths(t *testing.T) {
 	t.Run("empty input", func(t *testing.T) {
 		result, err := splitIntoAbsPaths([]string{})
@@ -69,7 +100,7 @@ func TestSplitIntoAbsPaths(t *testing.T) {
 		if len(result) != 1 {
 			t.Fatalf("got %d entries, want 1", len(result))
 		}
-		want := []string{"/path/foo/bar"}
+		want := []string{"path", "foo", "bar"}
 		if !reflect.DeepEqual(result[0], want) {
 			t.Errorf("got %q, want %q", result[0], want)
 		}
@@ -84,8 +115,8 @@ func TestSplitIntoAbsPaths(t *testing.T) {
 		if err != nil {
 			t.Fatalf("filepath.Abs: %v", err)
 		}
-		if !reflect.DeepEqual(result[0], []string{abs}) {
-			t.Errorf("got %q, want %q", result[0], []string{abs})
+		if want := pathSegments(abs); !reflect.DeepEqual(result[0], want) {
+			t.Errorf("got %q, want %q", result[0], want)
 		}
 	})
 

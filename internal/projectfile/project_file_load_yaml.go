@@ -12,6 +12,7 @@ import (
 
 // LoadYaml reads one project file. Keys that match no struct field are an error.
 func LoadYaml(yamlFile string) (*ProjectFile, error) {
+	slog.Info("Loading project unit file", "file", yamlFile)
 	data, err := os.ReadFile(yamlFile)
 	if err != nil {
 		slog.Error("Failed to read project unit file", "file", yamlFile, "error", err)
@@ -19,6 +20,7 @@ func LoadYaml(yamlFile string) (*ProjectFile, error) {
 	}
 
 	var unit ProjectFile
+	slog.Info("Unmarshaling project unit YAML", "file", yamlFile)
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
 	decoder.KnownFields(true)
 	err = decoder.Decode(&unit)
