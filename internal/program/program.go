@@ -18,7 +18,7 @@ type Program struct {
 	Name       string            `yaml:"name"`
 	Type       RunnerType        `yaml:"type"`
 	Os         OperatingSystem   `yaml:"os"`
-	Path       string            `yaml:"path"`
+	Path       string            `yaml:"program"`
 	Args       []string          `yaml:"args"`
 	Cwd        string            `yaml:"cwd"`
 	EnvAppend  map[string]string `yaml:"envAppend"`

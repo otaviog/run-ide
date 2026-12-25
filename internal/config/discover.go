@@ -15,7 +15,8 @@ var ErrNoConfig = errors.New("no .run.yml or .run/ directory found")
 
 const (
 	singleFileName = ".runide.yml"
-	directoryName  = ".runide"
+	// DirectoryName is the directory form of a project definition.
+	DirectoryName = ".runide"
 )
 
 // Discover walks startDir and its parents looking for a project definition,
@@ -62,7 +63,7 @@ func discoverIn(dir string) ([]string, error) {
 		return []string{single}, nil
 	}
 
-	runDir := filepath.Join(dir, directoryName)
+	runDir := filepath.Join(dir, DirectoryName)
 	info, err := os.Stat(runDir)
 	if err != nil || !info.IsDir() {
 		return nil, nil

@@ -40,21 +40,21 @@ func TestResolveIncludesMergesNested(t *testing.T) {
 	writeFile(t, dir, "sub/deep.yml", `
 programs:
   - name: deep
-    path: /usr/bin/deep
+    program: /usr/bin/deep
 `)
 	writeFile(t, dir, "sub/mid.yml", `
 include:
   - deep.yml
 programs:
   - name: mid
-    path: /usr/bin/mid
+    program: /usr/bin/mid
 `)
 	rootPath := writeFile(t, dir, "root.yml", `
 include:
   - sub/mid.yml
 programs:
   - name: root
-    path: /usr/bin/root
+    program: /usr/bin/root
 `)
 
 	root, err := LoadYaml(rootPath)
@@ -83,16 +83,16 @@ func TestResolveIncludesIncluderOverridesArguments(t *testing.T) {
 	writeFile(t, dir, "base.yml", `
 arguments:
   config:
-    value: from-base
+    defaultvalues: [from-base]
   only-base:
-    value: kept
+    defaultvalues: [kept]
 `)
 	rootPath := writeFile(t, dir, "root.yml", `
 include:
   - base.yml
 arguments:
   config:
-    value: from-root
+    defaultvalues: [from-root]
 `)
 
 	root, err := LoadYaml(rootPath)
@@ -106,8 +106,8 @@ arguments:
 	}
 
 	want := map[string]program.Argument{
-		"config":    {Value: "from-root"},
-		"only-base": {Value: "kept"},
+		"config":    {DefaultValues: []string{"from-root"}},
+		"only-base": {DefaultValues: []string{"kept"}},
 	}
 	if !reflect.DeepEqual(merged.Arguments, want) {
 		t.Errorf("Expected arguments to be %v, but got: %v", want, merged.Arguments)
@@ -123,14 +123,14 @@ include:
   - root.yml
 programs:
   - name: other
-    path: /usr/bin/other
+    program: /usr/bin/other
 `)
 	rootPath := writeFile(t, dir, "root.yml", `
 include:
   - other.yml
 programs:
   - name: root
-    path: /usr/bin/root
+    program: /usr/bin/root
 `)
 
 	root, err := LoadYaml(rootPath)

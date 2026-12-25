@@ -4,6 +4,7 @@ package cmd
 import (
 	"log/slog"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -88,13 +89,31 @@ func loadProject() (*runide.Project, string, error) {
 		files = discovered
 	}
 
-	workingDir, err := reducePath(files)
+	workingDir, err := workspaceRoot(files)
 	if err != nil {
 		return nil, "", err
 	}
 	slog.Debug("Loading project", "files", files, "workingDir", workingDir)
 	project, err := runide.LoadProject(files...)
 	return project, workingDir, err
+}
+
+// workspaceRoot is the value of ${workspaceRoot}: the deepest directory holding
+// every project file, or its parent when that directory is .runide/.
+func workspaceRoot(files []string) (string, error) {
+	dirs := make([]string, len(files))
+	for i, file := range files {
+		dirs[i] = filepath.Dir(file)
+	}
+
+	root, err := reducePath(dirs)
+	if err != nil {
+		return "", err
+	}
+	if filepath.Base(root) == config.DirectoryName {
+		root = filepath.Dir(root)
+	}
+	return root, nil
 }
 
 func getVariableTable(arguments map[string]program.Argument, workingDir string) *runide.VariableTable {

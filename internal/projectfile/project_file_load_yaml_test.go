@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"run-ide/internal/program"
@@ -19,10 +20,10 @@ include:
   - extra/more.yml
 arguments:
   config:
-    value: debug
+    defaultvalues: [debug]
 programs:
   - name: base
-    path: /usr/bin/base
+    program: /usr/bin/base
     args:
       - "-l"
       - "-a"
@@ -33,7 +34,7 @@ programs:
       PATH: /opt/bin
   - name: derived
     inherit: base
-    path: /usr/bin/derived
+    program: /usr/bin/derived
 `)
 
 	unit, err := LoadYaml(path)
@@ -45,7 +46,7 @@ programs:
 		t.Errorf("Expected include to be [runners.yml extra/more.yml], but got: %v", unit.Include)
 	}
 
-	wantArguments := map[string]program.Argument{"config": {Value: "debug"}}
+	wantArguments := map[string]program.Argument{"config": {DefaultValues: []string{"debug"}}}
 	if !reflect.DeepEqual(unit.Arguments, wantArguments) {
 		t.Errorf("Expected arguments to be %v, but got: %v", wantArguments, unit.Arguments)
 	}
@@ -77,7 +78,7 @@ func TestLoadProjectUnitOmittedOsIsAnyOS(t *testing.T) {
 	path := rdtesting.WriteTempFile(t, ".yaml", `
 programs:
   - name: portable
-    path: /usr/bin/portable
+    program: /usr/bin/portable
 `)
 
 	unit, err := LoadYaml(path)
@@ -104,7 +105,7 @@ func TestLoadYamlOsValues(t *testing.T) {
 programs:
   - name: tagged
     os: `+literal+`
-    path: /usr/bin/tagged
+    program: /usr/bin/tagged
 `)
 
 			unit, err := LoadYaml(path)
@@ -125,7 +126,7 @@ func TestLoadYamlUnsupportedOs(t *testing.T) {
 programs:
   - name: exotic
     os: plan9
-    path: /bin/exotic
+    program: /bin/exotic
 `)
 
 	unit, err := LoadYaml(path)
@@ -137,24 +138,30 @@ programs:
 	}
 }
 
-// TestLoadYamlDefinitionNotDecoded checks that Definition is tagged
-// `yaml:"-"`: the loader never fills the source file/line from the document.
-func TestLoadYamlDefinitionNotDecoded(t *testing.T) {
-	path := rdtesting.WriteTempFile(t, ".yaml", `
-programs:
-  - name: base
-    path: /usr/bin/base
-    definition:
-      file: bogus.yml
-      line: 42
-`)
-
-	unit, err := LoadYaml(path)
-	if err != nil {
-		t.Fatalf("Expected no error, but got: %v", err)
+// TestLoadYamlUnknownField checks that a key matching no struct field is
+// rejected at any depth. `definition` is included because its field is tagged
+// `yaml:"-"`, so the document cannot set it.
+func TestLoadYamlUnknownField(t *testing.T) {
+	cases := map[string]string{
+		"top level":  "program: []\n",
+		"program":    "programs:\n  - name: base\n    inhehint: other\n",
+		"argument":   "arguments:\n  config:\n    value: debug\n",
+		"definition": "programs:\n  - name: base\n    definition:\n      line: 42\n",
 	}
-	if unit.Programs[0].Definition != (program.FileDefinition{}) {
-		t.Errorf("Expected an empty Definition, but got: %+v", unit.Programs[0].Definition)
+
+	for name, content := range cases {
+		t.Run(name, func(t *testing.T) {
+			unit, err := LoadYaml(rdtesting.WriteTempFile(t, ".yaml", content))
+			if err == nil {
+				t.Fatalf("Expected an error for an unknown field, but got unit: %+v", unit)
+			}
+			if !strings.Contains(err.Error(), "not found in type") {
+				t.Errorf("Expected an unknown field error, but got: %v", err)
+			}
+			if unit != nil {
+				t.Errorf("Expected a nil unit on error, but got: %+v", unit)
+			}
+		})
 	}
 }
 
@@ -186,9 +193,9 @@ func TestLoadYamlMissingFile(t *testing.T) {
 	}
 }
 
-// TestLoadYamlMalformedYAML checks the yaml.Unmarshal failure path.
+// TestLoadYamlMalformedYAML checks the YAML decode failure path.
 func TestLoadYamlMalformedYAML(t *testing.T) {
-	path := rdtesting.WriteTempFile(t, ".yaml", "programs:\n  - name: base\n   path: broken-indent\n")
+	path := rdtesting.WriteTempFile(t, ".yaml", "programs:\n  - name: base\n   program: broken-indent\n")
 
 	unit, err := LoadYaml(path)
 	if err == nil {
