@@ -23,6 +23,6 @@ type Program struct {
 	Cwd        string            `yaml:"cwd"`
 	EnvAppend  map[string]string `yaml:"envAppend"`
 	Env        map[string]string `yaml:"env"`
-	Visibility Visibility        `yaml:"env"`
+	Visibility Visibility        `yaml:"visibility"`
 	Definition FileDefinition    `yaml:"-"`
 }

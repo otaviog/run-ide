@@ -14,8 +14,8 @@ import (
 var ErrNoConfig = errors.New("no .run.yml or .run/ directory found")
 
 const (
-	singleFileName = ".run.yml"
-	directoryName  = ".run"
+	singleFileName = ".runide.yml"
+	directoryName  = ".runide"
 )
 
 // Discover walks startDir and its parents looking for a project definition,
