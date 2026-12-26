@@ -6,9 +6,6 @@ import (
 	"os"
 
 	"github.com/alecthomas/kong"
-
-	runide "run-ide"
-	"run-ide/internal/program"
 )
 
 // cli is the root command grammar. list, run and debug are the
@@ -68,18 +65,4 @@ func setupLogging(verbose bool) {
 
 	slog.SetDefault(slog.New(newMultiHandler(handlers...)))
 	slog.Info("=== Starting new session ===")
-}
-
-func getVariableTable(arguments map[string]program.Argument, workingDir string) *runide.VariableTable {
-	table := runide.NewVariableTable(func(argName string) (string, bool, error) {
-		arg, foundArg := arguments[argName]
-		if foundArg {
-			// TODO: choose first value for now, let user choose when more than one
-			return arg.DefaultValues[0], true, nil
-		}
-		return "", false, nil
-	})
-
-	runide.AddDefaultVariables(&table, workingDir)
-	return &table
 }

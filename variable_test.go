@@ -64,3 +64,21 @@ func TestResolveVariablesReturnsErrorOnUndefinedVariable(t *testing.T) {
 		})
 	}
 }
+
+func TestResolveVariablesExpandsRunnerParams(t *testing.T) {
+	table := NewVariableTable(noArgVariables)
+	table.SetVariable("tag", "math")
+	params := program.RunnerParams{"filter": "[${tag}]", "n": 1, "nested": map[string]any{"list": []any{"${tag}"}}}
+
+	resolved, err := ResolveVariables(program.Program{RunnerParams: params}, &table)
+	if err != nil {
+		t.Fatalf("Expected no error, but got: %v", err)
+	}
+	want := program.RunnerParams{"filter": "[math]", "n": 1, "nested": program.RunnerParams{"list": []any{"math"}}}
+	if !reflect.DeepEqual(resolved.RunnerParams, want) {
+		t.Errorf("RunnerParams = %#v, want %#v", resolved.RunnerParams, want)
+	}
+	if params["filter"] != "[${tag}]" {
+		t.Error("Expected the original params to be left alone")
+	}
+}

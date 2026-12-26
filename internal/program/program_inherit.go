@@ -60,6 +60,8 @@ func applyOverrides(base Program, derived Program) Program {
 	merged.Inherit = derived.Inherit
 	merged.Os = derived.Os
 	merged.Definition = derived.Definition
+	// Not inherited: private bases exist to be derived into public targets.
+	merged.Visibility = derived.Visibility
 
 	if derived.Type != LocalRunner {
 		merged.Type = derived.Type

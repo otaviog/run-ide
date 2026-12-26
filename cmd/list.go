@@ -16,7 +16,7 @@ func (listCmd) Run(configFiles []string) error {
 	}
 
 	out := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	for _, prog := range project.Programs {
+	for _, prog := range project.PublicPrograms() {
 		if _, err := fmt.Fprintf(out, "%s\t%s\t%s\n", prog.Name, prog.Type, prog.Path); err != nil {
 			return err
 		}

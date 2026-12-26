@@ -15,6 +15,15 @@ type VariableTable struct {
 	onArgument OnArgumentVarCallback
 }
 
+// UndefinedVariableError reports a placeholder nothing defines.
+type UndefinedVariableError struct {
+	Name string
+}
+
+func (e UndefinedVariableError) Error() string {
+	return fmt.Sprintf("undefined variable ${%s}", e.Name)
+}
+
 // Matches a ${...} placeholder, capturing the variable name.
 var variableRe = regexp.MustCompile(`\$\{([^}]*)\}`)
 
@@ -68,7 +77,7 @@ func (vt *VariableTable) lookup(name string) (string, error) {
 
 	value, ok := vt.variables[name]
 	if !ok {
-		return "", fmt.Errorf("undefined variable ${%s}", name)
+		return "", UndefinedVariableError{Name: name}
 	}
 
 	return value, nil
@@ -81,7 +90,7 @@ func getEnvVariable(variable string) (string, bool) {
 			return "", false
 		}
 
-		return value, false
+		return value, true
 	}
 	return "", false
 }

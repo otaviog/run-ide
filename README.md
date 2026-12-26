@@ -16,6 +16,43 @@ $ run-ide debug target --with emacs
 $ run-ide target --mode catch2
 ```
 
+## Private targets
+
+A target with `visibility: private` is left out of the picker and of
+`run-ide list`. Use it for bases. Targets that inherit from it stay public.
+
+```yaml
+programs:
+  - name: private/base
+    visibility: private
+    cwd: ${workspaceRoot}
+  - name: app
+    inherit: private/base
+    program: ./build/app
+```
+
+## Arguments
+
+Values to choose at launch. The key is the name, and may contain slashes:
+
+```yaml
+arguments:
+  video/someScene:
+    type: file # string (default), int, file or directory
+    default: [data/a.mp4, data/b.mp4]
+    description: scene to process
+
+programs:
+  - name: process
+    program: ${workspaceRoot}/build/process
+    args: ["${arg:video/someScene}"]
+```
+
+With several defaults run-ide shows a picker, with one it uses it, and with none
+it asks you to type a value. `--arg video/someScene=data/c.mp4` skips the
+question. Defaults may use variables such as `${workspaceRoot}` (or its alias
+`${workspaceFolder}`) and `${env:HOME}`, but not other arguments. Relative `file` and `directory` values start at the workspace root.
+
 ## Debugging
 
 `run-ide debug` hands the target to your editor, which runs the debugger and
@@ -37,6 +74,43 @@ programs:
 
 `program` is a single package, so `./...` is rejected. In `test` mode, `args`
 takes the usual flags, such as `[-run, TestFoo, -v]`.
+
+C and C++ targets need no special type. Build them with `-g`:
+
+```yaml
+  - name: app
+    program: ${workspaceRoot}/build/app
+    cwd: ${workspaceRoot}
+```
+
+To run LLDB commands before the program is loaded, for example to import data
+formatters, set `initCommands`. It also works with `type: catch2`, and
+`run-ide run` ignores it:
+
+```yaml
+  - name: app
+    program: ${workspaceRoot}/build/app
+    cwd: ${workspaceRoot}
+    runner_params:
+      initCommands:
+        - command script import "${workspaceRoot}/tools/formatters.py"
+```
+
+`runner_params` are inherited, except by a target that changes `type`.
+
+With `type: catch2`, both `run-ide run` and `run-ide debug` first ask which test
+cases to use. Press `/` to filter by name or tag.
+
+To offer only some of them, set `filter` to a Catch2 test spec. Keep the quotes:
+without them YAML reads `[media]` as a list.
+
+```yaml
+  - name: media-tests
+    type: catch2
+    program: ${workspaceRoot}/build/tests
+    runner_params:
+      filter: "[media]~[slow]" # tagged media, but not slow
+```
 
 ### Emacs
 

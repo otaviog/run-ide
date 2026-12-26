@@ -57,3 +57,17 @@ func TestNames(t *testing.T) {
 		t.Errorf("Expected [app tests], but got: %v", names)
 	}
 }
+
+func TestPrivateProgramsAreHiddenButFound(t *testing.T) {
+	project := &Project{Programs: []program.Program{
+		{Name: "base", Visibility: program.Private},
+		{Name: "app"},
+	}}
+
+	if names := project.Names(); len(names) != 1 || names[0] != "app" {
+		t.Errorf("Expected [app], but got: %v", names)
+	}
+	if _, err := project.FindProgram("base"); err != nil {
+		t.Errorf("Expected the private program to be found by name, but got: %v", err)
+	}
+}

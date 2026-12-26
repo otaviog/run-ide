@@ -83,16 +83,16 @@ func TestResolveIncludesIncluderOverridesArguments(t *testing.T) {
 	writeFile(t, dir, "base.yml", `
 arguments:
   config:
-    defaultvalues: [from-base]
+    default: [from-base]
   only-base:
-    defaultvalues: [kept]
+    default: [kept]
 `)
 	rootPath := writeFile(t, dir, "root.yml", `
 include:
   - base.yml
 arguments:
   config:
-    defaultvalues: [from-root]
+    default: [from-root]
 `)
 
 	root, err := LoadYaml(rootPath)

@@ -1,16 +1,18 @@
 package tui
 
 import (
+	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"run-ide/internal/catch2"
+	"run-ide/internal/unittest"
 )
 
 func samplePicker() TestPicker {
-	return NewTestPicker([]catch2.TestCase{
+	return NewTestPicker([]unittest.TestCase{
 		{Name: "vector capacity grows", Tags: []string{"vector", "growth"}},
 		{Name: "plain test with no tags"},
 		{Name: "factorial of 0 is 1", Tags: []string{"math"}},
@@ -146,4 +148,45 @@ func isQuit(cmd tea.Cmd) bool {
 
 	_, ok := cmd().(tea.QuitMsg)
 	return ok
+}
+
+func TestTestPickerFilter(t *testing.T) {
+	// "a" and "q" are shortcuts, but plain text while filtering.
+	picker := press(t, samplePicker(), "/", "m", "a", "t", "h", "enter", "a")
+	want := []string{"factorial of 0 is 1"}
+	if got := picker.SelectedNames(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Expected `a` to select only the filtered case %v, but got: %v", want, got)
+	}
+
+	picker = press(t, picker, "/", "esc")
+	if len(picker.visible) != 3 {
+		t.Errorf("Expected esc to clear the filter, but %d rows are visible", len(picker.visible))
+	}
+	if got := picker.SelectedNames(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Expected the selection to survive filtering, but got: %v", got)
+	}
+}
+
+func TestTestPickerNoMatchDoesNotAccept(t *testing.T) {
+	picker, _ := pressOnce(t, press(t, samplePicker(), "/", "z", "z", "enter", " "), "enter")
+	if picker.accepted {
+		t.Error("Expected enter to do nothing without any matching row")
+	}
+}
+
+func TestTestPickerScrollsToCursor(t *testing.T) {
+	cases := make([]unittest.TestCase, 100)
+	for i := range cases {
+		cases[i].Name = fmt.Sprintf("case-%d %s", i, strings.Repeat("x", 80))
+	}
+	model, _ := NewTestPicker(cases).Update(tea.WindowSizeMsg{Width: 40, Height: 12})
+	picker := press(t, model.(TestPicker), "up")
+
+	view := picker.View()
+	if !strings.Contains(view, "case-99 ") {
+		t.Errorf("Expected the row under the cursor to be on screen, but got:\n%s", view)
+	}
+	if lines := strings.Count(view, "\n") + 1; lines > 12 {
+		t.Errorf("Expected at most 12 lines, but got %d", lines)
+	}
 }

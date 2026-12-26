@@ -24,6 +24,13 @@ jobs:
     # with; add a custom label via `config.sh --labels` to pin a specific
     # machine if you run more than one.
     runs-on: [self-hosted, linux]
+    env:
+      # The workspace is mounted from the runner user, but git inside the image
+      # runs as a different uid, so git refuses the repo ("detected dubious
+      # ownership", exit 128) and the go tooling fails to stamp VCS status.
+      # Nothing here reads VCS info (the version comes from version.go), so turn
+      # stamping off rather than fight the ownership check.
+      GOFLAGS: -buildvcs=false
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -36,7 +43,7 @@ jobs:
 
       - name: gofmt
         run: |
-          unformatted=$(docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" gofmt -l .)
+          unformatted=$(docker run --rm -e GOFLAGS -v "$PWD":/w -w /w "$CI_IMAGE" gofmt -l .)
           if [ -n "$unformatted" ]; then
             echo "The following files are not gofmt'd:"
             echo "$unformatted"
@@ -44,16 +51,16 @@ jobs:
           fi
 
       - name: Vet
-        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go vet ./...
+        run: docker run --rm -e GOFLAGS -v "$PWD":/w -w /w "$CI_IMAGE" go vet ./...
 
       - name: Build
-        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go build ./...
+        run: docker run --rm -e GOFLAGS -v "$PWD":/w -w /w "$CI_IMAGE" go build ./...
 
       - name: Test
-        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" go test ./...
+        run: docker run --rm -e GOFLAGS -v "$PWD":/w -w /w "$CI_IMAGE" go test ./...
 
       - name: Lint
-        run: docker run --rm -v "$PWD":/w -w /w "$CI_IMAGE" golangci-lint run ./...
+        run: docker run --rm -e GOFLAGS -v "$PWD":/w -w /w "$CI_IMAGE" golangci-lint run ./...
 
   version-bump:
     name: Version bump

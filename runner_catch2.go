@@ -9,16 +9,38 @@ import (
 	"run-ide/internal/tui"
 )
 
-// RunnerCatch2 lists the test cases of a Catch2 binary, lets the user pick
-// which ones to run in a TUI, then runs the binary with those names as
-// arguments. Catch2 treats each positional argument as a test spec, so passing
-// several of them runs all of them.
-type RunnerCatch2 struct{}
+// RunnerCatch2 lets the user pick test cases of a Catch2 binary, then hands the
+// binary to Next with arguments that select them. Next decides what happens to
+// it: RunLocal runs the tests, RunnerDebug debugs them.
+type RunnerCatch2 struct {
+	Next Runner
+}
+
+// catch2Params is the `runner_params` of a `type: catch2` target.
+type catch2Params struct {
+	nativeParams `yaml:",inline"`
+
+	// Filter is a Catch2 test spec that limits which tests are offered.
+	Filter string `yaml:"filter"`
+}
 
 func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
-	cases, err := catch2.ListTests(prog.Path)
+	var params catch2Params
+	if err := prog.RunnerParams.Decode(&params); err != nil {
+		return RunError, fmt.Errorf("%s: %w", prog.Name, err)
+	}
+
+	prog, err := resolveNativeProgram(prog)
 	if err != nil {
 		return RunError, err
+	}
+
+	cases, err := catch2.ListTests(prog.Path, params.Filter, prog.Cwd, buildEnv(prog.Env, prog.EnvAppend))
+	if err != nil {
+		return RunError, err
+	}
+	if len(cases) == 0 && params.Filter != "" {
+		return RunError, fmt.Errorf("%s has no test cases matching the filter %s", prog.Name, params.Filter)
 	}
 	if len(cases) == 0 {
 		return RunError, fmt.Errorf("%s reported no test cases", prog.Name)
@@ -33,13 +55,13 @@ func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
 		return 0, nil
 	}
 
-	return RunLocal{}.Run(withTestArgs(prog, names))
+	return r.Next.Run(withTestSpec(prog, names))
 }
 
-// withTestArgs returns a copy of prog with the chosen test names appended to
-// its arguments. The slice is cloned because append would otherwise be free to
-// write into the array the project still holds.
-func withTestArgs(prog program.Program, names []string) program.Program {
-	prog.Args = append(slices.Clone(prog.Args), names...)
+// withTestSpec returns a copy of prog whose arguments select the tests called
+// names. The slice is cloned because append would otherwise be free to write
+// into the array the project still holds.
+func withTestSpec(prog program.Program, names []string) program.Program {
+	prog.Args = append(slices.Clone(prog.Args), catch2.TestSpec(names))
 	return prog
 }

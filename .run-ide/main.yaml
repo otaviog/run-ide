@@ -1,5 +1,6 @@
 programs:
   - name: "private/go"
+    visibility: private
     program: go
     cwd: ${workspaceRoot}
     
