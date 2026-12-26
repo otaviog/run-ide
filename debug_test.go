@@ -34,6 +34,49 @@ func TestNewDebugConfigGo(t *testing.T) {
 	}
 }
 
+func TestNewDebugConfigInitCommands(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	commands := []any{"command script import \"/a b/fmt.py\"", "settings set x 1"}
+	want := []string{"command script import \"/a b/fmt.py\"", "settings set x 1"}
+
+	tests := map[string]program.Program{
+		"local":  {Type: program.LocalRunner, RunnerParams: program.RunnerParams{"initCommands": commands}},
+		"catch2": {Type: program.Catch2Runner, RunnerParams: program.RunnerParams{"initCommands": commands, "filter": "[a]"}},
+	}
+	for name, prog := range tests {
+		t.Run(name, func(t *testing.T) {
+			prog.Path = executable
+			config, err := NewDebugConfig(prog)
+			if err != nil {
+				t.Fatalf("Expected no error, but got: %v", err)
+			}
+
+			params, err := url.ParseQuery(vscodeQuery(t, config))
+			if err != nil {
+				t.Fatalf("parse query: %v", err)
+			}
+			// The extension overwrites the ones inside config with these.
+			if got := params["initCommands"]; !reflect.DeepEqual(got, want) {
+				t.Errorf("initCommands in the URI = %q, want %q", got, want)
+			}
+			// Emacs gets the launch arguments as they are.
+			if got := config.launchArguments("lldb-vscode")["initCommands"]; !reflect.DeepEqual(got, want) {
+				t.Errorf("initCommands in launchArguments() = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestNewDebugConfigRejectsUnknownNativeParam(t *testing.T) {
+	_, err := NewDebugConfig(program.Program{Name: "x", RunnerParams: program.RunnerParams{"initComands": []any{"a"}}})
+	if err == nil || !strings.Contains(err.Error(), "initComands") {
+		t.Errorf("Expected an error naming the unknown key, but got: %v", err)
+	}
+}
+
 func TestNewDebugConfigMissingNativeProgram(t *testing.T) {
 	_, err := NewDebugConfig(program.Program{Name: "x", Path: "./missing", Cwd: t.TempDir()})
 	if err == nil {

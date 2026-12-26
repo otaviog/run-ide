@@ -29,6 +29,8 @@ type DebugConfig struct {
 	Mode    goMode // Delve only.
 	Args    []string
 	Cwd     string
+	// InitCommands run before the program is loaded. LLDB only.
+	InitCommands []string
 	// Env holds the variables to set on top of the editor's environment. DAP
 	// has no way to replace the environment, so a target that sets `env` still
 	// sees the editor's other variables while being debugged.
@@ -49,6 +51,12 @@ func NewDebugConfig(prog program.Program) (DebugConfig, error) {
 	} else if isGoTool(prog.Path) {
 		return DebugConfig{}, fmt.Errorf("%s runs the go command, so debugging it would debug the Go toolchain and not your code: define a target with `type: go` and `program` set to your package", prog.Name)
 	} else {
+		var params nativeParams
+		params, err = decodeNativeParams(prog)
+		if err != nil {
+			return DebugConfig{}, err
+		}
+		config.InitCommands = params.InitCommands
 		prog, err = resolveNativeProgram(prog)
 	}
 	if err != nil {
@@ -128,6 +136,9 @@ func (config DebugConfig) launchArguments(debuggerType string) map[string]any {
 			arguments["env"] = config.Env
 		}
 	case AdapterLLDB:
+		if len(config.InitCommands) > 0 {
+			arguments["initCommands"] = config.InitCommands
+		}
 		// Older lldb-dap versions, including the one Xcode ships, only take
 		// the KEY=VALUE list form.
 		if len(config.Env) > 0 {

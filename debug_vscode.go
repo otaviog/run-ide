@@ -44,11 +44,15 @@ func codeLLDBURI(arguments map[string]any) (string, error) {
 }
 
 // lldbDapURI goes through the LLVM extension
-// (llvm-vs-code-extensions.lldb-dap). It ignores `args` inside config, so they
-// are sent as separate parameters.
+// (llvm-vs-code-extensions.lldb-dap). It ignores `args` and `initCommands`
+// inside config, so they are sent as separate parameters.
 func lldbDapURI(arguments map[string]any) (string, error) {
 	query := url.Values{"args": arguments["args"].([]string)}
 	delete(arguments, "args")
+	if commands, ok := arguments["initCommands"].([]string); ok {
+		query["initCommands"] = commands
+		delete(arguments, "initCommands")
+	}
 
 	body, err := json.Marshal(arguments)
 	if err != nil {

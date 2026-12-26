@@ -18,6 +18,8 @@ type RunnerCatch2 struct {
 
 // catch2Params is the `runner_params` of a `type: catch2` target.
 type catch2Params struct {
+	nativeParams `yaml:",inline"`
+
 	// Filter is a Catch2 test spec that limits which tests are offered.
 	Filter string `yaml:"filter"`
 }

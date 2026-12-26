@@ -50,7 +50,7 @@ Discovery walks up from the working directory to the first one holding `.run-ide
 - **Not everything is inherited.** `applyOverrides` takes `Name`, `Os`, `Definition` and `Visibility` from the derived program: private bases exist to be derived into public targets. `runner_params` merge key by key, but are dropped when `type` changes.
 - **`Program.Definition` is never filled in**, so parse errors print an empty location (`:0`).
 - **Never name a file `*_linux.go`, `*_darwin.go`, or `*_windows.go`** unless it really is platform-specific. Those suffixes are implicit GOOS build constraints.
-- **Each URI in `debug_vscode.go` is escaped differently on purpose.** The lldb-dap extension decodes twice and ignores `args` inside `config`. Go sessions go through CodeLLDB's handler, which is undocumented behavior: the Go extension has none.
+- **Each URI in `debug_vscode.go` is escaped differently on purpose.** The lldb-dap extension decodes twice and ignores `args` and `initCommands` inside `config`. Go sessions go through CodeLLDB's handler, which is undocumented behavior: the Go extension has none.
 - **Catch2 test names must share one comma-separated argument** (`catch2.TestSpec`). As separate arguments they match nothing. Catch2 v2 also exits with the number of tests when listing, so a nonzero status there is not a failure.
 - **`go run` hides the program's exit status**, which is why `RunnerGo` builds first and then runs the binary.
 

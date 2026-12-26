@@ -83,6 +83,21 @@ C and C++ targets need no special type. Build them with `-g`:
     cwd: ${workspaceRoot}
 ```
 
+To run LLDB commands before the program is loaded, for example to import data
+formatters, set `initCommands`. It also works with `type: catch2`, and
+`run-ide run` ignores it:
+
+```yaml
+  - name: app
+    program: ${workspaceRoot}/build/app
+    cwd: ${workspaceRoot}
+    runner_params:
+      initCommands:
+        - command script import "${workspaceRoot}/tools/formatters.py"
+```
+
+`runner_params` are inherited, except by a target that changes `type`.
+
 With `type: catch2`, both `run-ide run` and `run-ide debug` first ask which test
 cases to use. Press `/` to filter by name or tag.
 
