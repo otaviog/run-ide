@@ -17,7 +17,7 @@ The module is named `run-ide`, not a URL path — imports are `run-ide/cmd` and 
 - `internal/program` — `Program` and its resolution passes: OS filtering, inheritance.
 - `internal/projectfile`, `internal/config` — loading one file and its includes; finding the files.
 - `internal/tui` — Bubble Tea pickers. Must not import a test library's package.
-- `internal/unittest` — the `TestCase` shared by test libraries and the picker. `internal/catch2` is the only library so far.
+- `internal/unittest` — the `TestCase` shared by test libraries and the picker. `internal/catch2` and `internal/gotest` are the libraries so far.
 
 ## Build and test
 
@@ -37,7 +37,7 @@ Discovery walks up from the working directory to the first one holding `.run-ide
 
 ## Architecture
 
-- **Runners compose.** `RunnerCatch2` picks tests, then delegates to its `Next` runner: `RunLocal` for `run`, `RunnerDebug` for `debug`. A new test library should do the same. `RunnerFor` and `DebugRunnerFor` choose the runner from `type`.
+- **Runners compose.** `RunnerCatch2` picks tests, then delegates to its `Next` runner: `RunLocal` for `run`, `RunnerDebug` for `debug`. `RunnerGoTest` does the same for `type: go` in `test` mode, with `RunnerGo` for `run`, and passes other Go targets through. A new test library should do the same. `RunnerFor` and `DebugRunnerFor` choose the runner from `type`.
 - **Runner-specific settings go in `runner_params`, never in `Program`.** `Program` keeps them undecoded; each runner decodes them into its own struct with `RunnerParams.Decode`.
 - **run-ide does not speak DAP.** The editor owns the adapter, the breakpoints and the UI. run-ide builds a `DebugConfig` and hands it over: `emacsclient --eval (run-ide-debug ...)` or a `vscode://` URI. `type: go` uses Delve, everything else LLDB.
 - **The editor is a user preference** (`--with` or `RUN_IDE_DEBUGGER`), so it never appears in the YAML.
