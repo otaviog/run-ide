@@ -79,6 +79,22 @@ programs:
 `program` is a single package, so `./...` is rejected. In `test` mode, `args`
 takes the usual flags, such as `[-run, TestFoo, -v]`.
 
+In `test` mode, both `run-ide run` and `run-ide debug` first ask which tests to
+use. Press `/` to filter by name. Setting `-run`, `-bench`, `-fuzz` or `-list` in
+`args` skips the question. Benchmarks are not listed.
+
+To offer only some of them, set `filter` to a regular expression, as in
+`go test -run`, but without the `/` for subtests:
+
+```yaml
+  - name: parser-tests
+    type: go
+    program: ${workspaceRoot}/internal/parser
+    runner_params:
+      mode: test
+      filter: "^TestParse"
+```
+
 C and C++ targets need no special type. Build them with `-g`:
 
 ```yaml
