@@ -36,8 +36,8 @@ func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
 
 	err := cmd.Run()
 
-	var exitErr *exec.ExitError
-	if errors.As(err, &exitErr) {
+	//var exitErr *exec.ExitError
+	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 		return RunStatus(exitErr.ExitCode()), nil
 	}
 	if err != nil {

@@ -39,11 +39,6 @@ func (p *Project) Names() []string {
 }
 
 // FindProgram returns the target called name.
-//
-// EXERCISE 1 — error wrapping (see EXERCISES.md).
-// Return the matching program. When nothing matches, return an error that
-// names the target the user asked for AND satisfies errors.Is(err,
-// ErrTargetNotFound). Run: go test ./... -run TestFindProgram
 func (p *Project) FindProgram(name string) (program.Program, error) {
 	for _, prog := range p.Programs {
 		if prog.Name == name {

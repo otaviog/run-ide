@@ -27,8 +27,6 @@ func TestFindProgramReturnsMatch(t *testing.T) {
 	}
 }
 
-// TestFindProgramMissingIsSentinel checks that the failure can be recognised by
-// errors.Is, no matter how many layers wrap it on the way up.
 func TestFindProgramMissingIsSentinel(t *testing.T) {
 	_, err := sampleProject().FindProgram("nope")
 	if err == nil {
@@ -39,8 +37,6 @@ func TestFindProgramMissingIsSentinel(t *testing.T) {
 	}
 }
 
-// TestFindProgramMissingNamesTarget checks the message is useful to a user who
-// typo'd a target name.
 func TestFindProgramMissingNamesTarget(t *testing.T) {
 	_, err := sampleProject().FindProgram("nope")
 	if err == nil {

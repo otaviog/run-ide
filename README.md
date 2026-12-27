@@ -1,5 +1,9 @@
 # Run/IDE
 
+<center>
+    <img src="./mascot.png" width=256/>
+</center>
+
 Run/IDE is a command line TUI for launching executables and debuggers from definitions stored .yml. 
 It's similar to VSCode launch.json, but designed to run from CLI or TUI instead of having a VSCode. 
 Its also offers better flexibility to deifne execution with target inheint, having debugger launch definition separated, so we can call it from emacs or vi, and integration with unit test libraries

@@ -83,6 +83,15 @@ func (vt *VariableTable) lookup(name string) (string, error) {
 	return value, nil
 }
 
+func (vt *VariableTable) getArgVariable(variable string) (string, bool, error) {
+	argName, found := strings.CutPrefix(variable, argVariablePrefix)
+	if !found {
+		return "", false, nil
+	}
+
+	return vt.onArgument(argName)
+}
+
 func getEnvVariable(variable string) (string, bool) {
 	if envVarName, found := strings.CutPrefix(variable, envVariablePrefix); found {
 		value, ok := os.LookupEnv(envVarName)
@@ -93,15 +102,6 @@ func getEnvVariable(variable string) (string, bool) {
 		return value, true
 	}
 	return "", false
-}
-
-func (vt *VariableTable) getArgVariable(variable string) (string, bool, error) {
-	argName, found := strings.CutPrefix(variable, argVariablePrefix)
-	if !found {
-		return "", false, nil
-	}
-
-	return vt.onArgument(argName)
 }
 
 func (vt *VariableTable) SetVariable(key, value string) {

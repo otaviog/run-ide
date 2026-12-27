@@ -19,7 +19,7 @@ func LoadProject(entryFiles ...string) (*Project, error) {
 	arguments := map[string]program.Argument{}
 
 	for _, entryFile := range entryFiles {
-		merged, err := loadOne(entryFile)
+		merged, err := loadYamlFile(entryFile)
 		if err != nil {
 			return nil, err
 		}
@@ -45,7 +45,7 @@ func LoadProject(entryFiles ...string) (*Project, error) {
 	}, nil
 }
 
-func loadOne(entryFile string) (*projectfile.ProjectFile, error) {
+func loadYamlFile(entryFile string) (*projectfile.ProjectFile, error) {
 	first, err := projectfile.LoadYaml(entryFile)
 	if err != nil {
 		return nil, fmt.Errorf("load %s: %w", entryFile, err)
