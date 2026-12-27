@@ -13,6 +13,9 @@ func TestDebugRunnerForReusesDebugRunner(t *testing.T) {
 	if got := DebugRunnerFor(program.Program{}, debug); got != debug {
 		t.Errorf("Expected a local program to go straight to the debugger, but got: %#v", got)
 	}
+	if got, want := DebugRunnerFor(program.Program{Type: program.GoRunner}, debug), (RunnerGoTest{Next: debug}); got != want {
+		t.Errorf("Expected %#v, but got: %#v", want, got)
+	}
 	want := RunnerCatch2{Next: debug}
 	if got := DebugRunnerFor(program.Program{Type: program.Catch2Runner}, debug); got != want {
 		t.Errorf("Expected %#v, but got: %#v", want, got)

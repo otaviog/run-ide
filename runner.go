@@ -40,7 +40,7 @@ func RunnerFor(prog program.Program) (Runner, error) {
 	case program.Catch2Runner:
 		runner = RunnerCatch2{Next: RunLocal{}}
 	case program.GoRunner:
-		runner = RunnerGo{}
+		runner = RunnerGoTest{Next: RunnerGo{}}
 	default:
 		return nil, fmt.Errorf("no runner for type %s", prog.Type)
 	}

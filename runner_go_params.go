@@ -9,6 +9,10 @@ import (
 // goParams is the `runner_params` of a `type: go` target.
 type goParams struct {
 	Mode goMode `yaml:"mode"`
+
+	// Filter is a regular expression that limits which tests are offered. Only
+	// valid in test mode.
+	Filter string `yaml:"filter"`
 }
 
 // goMode says what the `program` of a Go target points at. The names are the

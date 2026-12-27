@@ -27,22 +27,13 @@ func (r RunnerGo) Run(prog program.Program) (RunStatus, error) {
 		return RunLocal{}.Run(prog)
 	}
 
-	// Ctrl-C reaches the child through the terminal. Surviving it here is what
-	// lets the deferred cleanup run.
-	interrupts := make(chan os.Signal, 1)
-	signal.Notify(interrupts, os.Interrupt)
-	defer signal.Stop(interrupts)
-
-	buildDir, err := os.MkdirTemp("", "run-ide-go-")
-	if err != nil {
-		return RunError, fmt.Errorf("create build directory: %w", err)
-	}
-	defer func() { _ = os.RemoveAll(buildDir) }()
-
-	prog.Path, err = buildGoPackage(prog, params.Mode, buildDir)
+	binary, cleanup, err := buildTempGoPackage(prog, params.Mode)
 	if err != nil {
 		return RunError, err
 	}
+	defer cleanup()
+
+	prog.Path = binary
 	return RunLocal{}.Run(prog)
 }
 
@@ -53,6 +44,10 @@ func resolveGoProgram(prog program.Program) (program.Program, goParams, error) {
 	params := goParams{Mode: goModeDebug}
 	if err := prog.RunnerParams.Decode(&params); err != nil {
 		return prog, params, fmt.Errorf("%s: %w", prog.Name, err)
+	}
+
+	if params.Filter != "" && params.Mode != goModeTest {
+		return prog, params, fmt.Errorf("%s: `filter` needs `mode: test`, but the mode is %s", prog.Name, params.Mode)
 	}
 
 	if prog.Path == "" {
@@ -125,6 +120,33 @@ func goTestBinaryArgs(args []string) []string {
 		translated = append(translated, arg)
 	}
 	return translated
+}
+
+// buildTempGoPackage compiles prog into a temporary directory and returns the
+// binary's path. The caller must call cleanup when done with the binary; there
+// is nothing to clean up after an error.
+//
+// Ctrl-C reaches the child through the terminal. It does not stop run-ide until
+// cleanup is called, or the directory would be left behind.
+func buildTempGoPackage(prog program.Program, mode goMode) (binary string, cleanup func(), err error) {
+	buildDir, err := os.MkdirTemp("", "run-ide-go-")
+	if err != nil {
+		return "", nil, fmt.Errorf("create build directory: %w", err)
+	}
+
+	interrupts := make(chan os.Signal, 1)
+	signal.Notify(interrupts, os.Interrupt)
+	cleanup = func() {
+		_ = os.RemoveAll(buildDir)
+		signal.Stop(interrupts)
+	}
+
+	binary, err = buildGoPackage(prog, mode, buildDir)
+	if err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	return binary, cleanup, nil
 }
 
 // buildGoPackage compiles prog into buildDir and returns the binary's path. The

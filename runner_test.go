@@ -11,7 +11,7 @@ func TestRunnerForKnownTypes(t *testing.T) {
 	cases := map[program.RunnerType]string{
 		program.LocalRunner:  "runide.RunLocal",
 		program.Catch2Runner: "runide.RunnerCatch2",
-		program.GoRunner:     "runide.RunnerGo",
+		program.GoRunner:     "runide.RunnerGoTest",
 	}
 
 	for runnerType, want := range cases {
