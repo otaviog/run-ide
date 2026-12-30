@@ -13,7 +13,7 @@ import (
 // isn't a subcommand) is treated as `run-ide run <target>` the way it was under
 // cobra's shared root/run Args handling.
 type cli struct {
-	Config  []string `short:"c" name:"config" help:"project file to load instead of discovering .run.yml (repeatable)"`
+	Config  []string `short:"c" name:"config" help:"project file to load instead of discovering .run-ide.yml (repeatable)"`
 	Verbose bool     `short:"v" help:"log what run-ide is doing"`
 
 	List listCmd `cmd:"" help:"List the targets defined in the project"`
@@ -28,7 +28,7 @@ func Execute() {
 	parser := kong.Must(
 		&c,
 		kong.Name("run-ide"),
-		kong.Description(`Run the targets defined in your .run.yml file or .run/*.yml directory.\n\nCalled without a target, run-ide shows a picker with every target it found.`),
+		kong.Description("Run the targets defined in your .run-ide.yml file or .run-ide/*.yml directory.\n\nCalled without a target, run-ide shows a picker with every target it found."),
 		kong.UsageOnError(),
 	)
 

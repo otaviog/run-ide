@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"run-ide/internal/program"
-	"run-ide/internal/rdtesting"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/rdtesting"
 )
 
 // TestLoadProjectYaml checks that every top-level key of ProjectFile is

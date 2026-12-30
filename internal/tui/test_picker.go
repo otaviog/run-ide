@@ -9,8 +9,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"run-ide/internal/pickermemory"
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/pickermemory"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // TestPicker lets the user choose which test cases to run.

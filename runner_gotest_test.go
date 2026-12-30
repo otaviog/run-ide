@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"run-ide/internal/program"
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // recordRunner remembers the program it was given instead of running it.

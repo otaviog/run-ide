@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `run-ide` is a CLI/TUI that runs and debugs targets defined in `.yml` files — the goal is VSCode `launch.json` semantics without VSCode. Selling points over launch.json: target inheritance, debugging from any editor (the target does not name one), and unit-test-library integration.
 
-Status: pre-alpha, but the flow works end to end: discovery, YAML loading, target/argument/test pickers, running, and debugging Go and C/C++ in Emacs or VSCode. The README documents the user-facing YAML; keep it in sync when the schema changes. Its first `Execution` section is still partly a sketch: `--mode` and `-- param1` do not exist.
+Status: pre-alpha, but the flow works end to end: discovery, YAML loading, target/argument/test pickers, running, and debugging Go and C/C++ in Emacs or VSCode. The README documents the user-facing YAML; keep it in sync when the schema changes.
 
 ## Module layout
 
-The module is named `run-ide`, not a URL path — imports are `run-ide/cmd` and `run-ide/internal/...`. The root package is `runide`, imported as `runide "run-ide"`. The binary is `cmd/run-ide`. Go 1.26.5.
+The module is `github.com/otaviog/run-ide`, which `go install` needs. The root package is `runide`, imported as `runide "github.com/otaviog/run-ide"`. The binary is `cmd/run-ide`. Go 1.26.5.
 
 - `cmd/` — kong commands (`list`, `run`, `debug`; `run` is the default). `resolve_target.go` is the shared path from a target name to a program ready to launch; `argument_values.go` resolves `${arg:...}`.
 - root package — project loading, variables, runners (`runner_*.go`), debug hand-off (`debug_*.go`).

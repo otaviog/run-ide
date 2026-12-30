@@ -3,9 +3,9 @@ package cmd
 import (
 	"errors"
 
-	runide "run-ide"
-	"run-ide/internal/program"
-	"run-ide/internal/tui"
+	runide "github.com/otaviog/run-ide"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/tui"
 )
 
 // resolvedTarget is a program ready to launch, with its variables expanded.

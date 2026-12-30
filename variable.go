@@ -1,7 +1,10 @@
 package runide
 
 import (
-	"run-ide/internal/program"
+	"maps"
+	"slices"
+
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 func ResolveVariables(prog program.Program, table *VariableTable) (program.Program, error) {
@@ -28,12 +31,41 @@ func ResolveVariables(prog program.Program, table *VariableTable) (program.Progr
 	}
 	newProg.Path = path
 
+	newProg.Env, err = resolveEnv(prog.Env, table)
+	if err != nil {
+		return program.Program{}, err
+	}
+
+	newProg.EnvAppend, err = resolveEnv(prog.EnvAppend, table)
+	if err != nil {
+		return program.Program{}, err
+	}
+
 	newProg.RunnerParams, err = resolveRunnerParams(prog.RunnerParams, table)
 	if err != nil {
 		return program.Program{}, err
 	}
 
 	return newProg, nil
+}
+
+// resolveEnv expands the values of env. A nil map stays nil, because an empty
+// `env` replaces the whole environment while a missing one keeps it. Names are
+// visited in order, so that arguments are always asked for in the same one.
+func resolveEnv(env map[string]string, table *VariableTable) (map[string]string, error) {
+	if env == nil {
+		return nil, nil
+	}
+
+	resolved := make(map[string]string, len(env))
+	for _, name := range slices.Sorted(maps.Keys(env)) {
+		value, err := table.StageString(env[name])
+		if err != nil {
+			return nil, err
+		}
+		resolved[name] = value
+	}
+	return resolved, nil
 }
 
 func resolveRunnerParams(params program.RunnerParams, table *VariableTable) (program.RunnerParams, error) {

@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 const sampleOutput = `All available test cases:

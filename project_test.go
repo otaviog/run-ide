@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 func sampleProject() *Project {

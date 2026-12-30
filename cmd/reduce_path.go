@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"run-ide/internal/config"
+	"github.com/otaviog/run-ide/internal/config"
 )
 
 // configDirs maps each config file to the directory that should serve as

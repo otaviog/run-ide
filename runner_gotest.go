@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"run-ide/internal/gotest"
-	"run-ide/internal/program"
-	"run-ide/internal/tui"
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/gotest"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/tui"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // RunnerGoTest lets the user pick tests of a Go target in test mode, then hands

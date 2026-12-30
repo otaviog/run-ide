@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	runide "run-ide"
+	runide "github.com/otaviog/run-ide"
 )
 
 // debugCmd is the `run-ide debug [target]` command. The editor is a user

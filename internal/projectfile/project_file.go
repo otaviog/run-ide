@@ -1,7 +1,7 @@
 // Package projectfile handles loading a single file.
 package projectfile
 
-import "run-ide/internal/program"
+import "github.com/otaviog/run-ide/internal/program"
 
 type ProjectFile struct {
 	Programs  []program.Program           `yaml:"programs"`

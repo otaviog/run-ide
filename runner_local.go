@@ -1,16 +1,16 @@
 package runide
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
 	"os/exec"
+	"os/signal"
 	"strings"
+	"syscall"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 type RunLocal struct{}
@@ -19,6 +19,9 @@ type RunLocal struct{}
 // nonzero is not a run-ide failure: its status comes back with a nil error, and
 // only a launch failure (missing binary, bad cwd) returns RunError plus an
 // error.
+//
+// Ctrl-C reaches the child through the terminal. run-ide ignores it meanwhile,
+// so that the child can clean up and its exit status is still reported.
 func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
 	cmd := exec.Command(prog.Path, prog.Args...)
 	cmd.Dir = prog.Cwd
@@ -27,26 +30,37 @@ func (r RunLocal) Run(prog program.Program) (RunStatus, error) {
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 
-	// stderr is streamed and captured at once, so the user sees it live and a
-	// launch failure can still quote what the program said before dying.
-	var stderr bytes.Buffer
-	cmd.Stderr = io.MultiWriter(os.Stderr, &stderr)
+	// Handed over as it is, without a pipe in between: programs check whether
+	// stderr is a terminal to decide on colors and progress bars.
+	cmd.Stderr = os.Stderr
 
 	slog.Debug("Running program", "program", prog.Name, "path", prog.Path, "args", prog.Args, "cwd", prog.Cwd)
 
+	interrupts := make(chan os.Signal, 1)
+	signal.Notify(interrupts, os.Interrupt)
+	defer signal.Stop(interrupts)
+
 	err := cmd.Run()
 
-	//var exitErr *exec.ExitError
 	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
-		return RunStatus(exitErr.ExitCode()), nil
+		return exitStatus(exitErr.ProcessState), nil
 	}
 	if err != nil {
-		EmitRunError(prog, err, stderr.String())
+		EmitRunError(prog, err)
 		slog.Error("Failed to run program", "error", err)
 		return RunError, fmt.Errorf("run %s: %w", prog.Name, err)
 	}
 
-	return RunStatus(cmd.ProcessState.ExitCode()), nil
+	return exitStatus(cmd.ProcessState), nil
+}
+
+// exitStatus returns the exit status of a finished process. One killed by a
+// signal has none, so it gets 128 plus the signal number, like in a shell.
+func exitStatus(state *os.ProcessState) RunStatus {
+	if status, ok := state.Sys().(syscall.WaitStatus); ok && status.Signaled() {
+		return RunStatus(128 + int(status.Signal()))
+	}
+	return RunStatus(state.ExitCode())
 }
 
 // buildEnv assembles the child environment. env, when set, replaces the whole

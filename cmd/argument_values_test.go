@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	runide "run-ide"
-	"run-ide/internal/program"
+	runide "github.com/otaviog/run-ide"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 func TestArgumentValuesAsksOnce(t *testing.T) {

@@ -8,16 +8,29 @@ Run/IDE is a command line TUI for launching executables and debuggers from defin
 It's similar to VSCode launch.json, but designed to run from CLI or TUI instead of having a VSCode. 
 Its also offers better flexibility to deifne execution with target inheint, having debugger launch definition separated, so we can call it from emacs or vi, and integration with unit test libraries
 
+## Install
+
+Needs Go 1.26.5 or newer:
+
+```shell
+go install github.com/otaviog/run-ide/cmd/run-ide@latest
+```
+
+Or download a binary from the [releases](https://github.com/otaviog/run-ide/releases).
+
 ## Execution
 
 ```shell
 $ run-ide 
-# show TUI to select target and customize parameters
-$ run-ide target -- param1 param2 param3
-# run target with param1 ...
+# show TUI to select a target
+$ run-ide target
+# run target
+$ run-ide target --arg video/someScene=data/c.mp4
+# run target, setting one of its arguments
 $ run-ide debug target --with emacs
 # debug target in Emacs (or --with vscode)
-$ run-ide target --mode catch2
+$ run-ide list
+# list the targets
 ```
 
 ## Private targets
@@ -54,7 +67,10 @@ programs:
 
 With several defaults run-ide shows a picker, with one it uses it, and with none
 it asks you to type a value. `--arg video/someScene=data/c.mp4` skips the
-question. Defaults may use variables such as `${workspaceRoot}` (or its alias
+question. `${arg:...}` and the other variables work in `program`, `args`, `cwd`,
+`runner_params` and the values of `env` and `envAppend`.
+
+Defaults may use variables such as `${workspaceRoot}` (or its alias
 `${workspaceFolder}`) and `${env:HOME}`, but not other arguments. Relative `file` and `directory` values start at the workspace root.
 
 ## Debugging
@@ -165,3 +181,7 @@ Needs the `code` command and these extensions:
 - Go: `golang.go` and `vadimcn.vscode-lldb` (used only to start the session)
 
 VSCode asks for confirmation the first time an extension opens a URI.
+
+## License
+
+[MIT](LICENSE)
