@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/otaviog/run-ide/internal/pickermemory"
 	"github.com/otaviog/run-ide/internal/catch2"
+	"github.com/otaviog/run-ide/internal/pickermemory"
 	"github.com/otaviog/run-ide/internal/program"
 	"github.com/otaviog/run-ide/internal/tui"
 )
