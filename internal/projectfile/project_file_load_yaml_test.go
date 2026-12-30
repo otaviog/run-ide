@@ -62,6 +62,8 @@ programs:
 		Cwd:       "/tmp",
 		Env:       map[string]string{"FOO": "1"},
 		EnvAppend: map[string]string{"PATH": "/opt/bin"},
+
+		Definition: program.FileDefinition{File: path},
 	}
 	if !reflect.DeepEqual(unit.Programs[0], wantBase) {
 		t.Errorf("Expected programs[0] to be %+v, but got: %+v", wantBase, unit.Programs[0])

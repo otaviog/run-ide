@@ -41,7 +41,7 @@ func (r RunnerGoTest) Run(prog program.Program) (RunStatus, error) {
 		return RunError, fmt.Errorf("%s reported no tests", prog.Name)
 	}
 
-	names, err := tui.RunTestPicker(cases)
+	names, err := tui.RunTestPicker(cases, pickerKey(prog))
 	if err != nil {
 		return RunError, err
 	}

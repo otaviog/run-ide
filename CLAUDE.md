@@ -17,6 +17,7 @@ The module is named `run-ide`, not a URL path — imports are `run-ide/cmd` and 
 - `internal/program` — `Program` and its resolution passes: OS filtering, inheritance.
 - `internal/projectfile`, `internal/config` — loading one file and its includes; finding the files.
 - `internal/tui` — Bubble Tea pickers. Must not import a test library's package.
+- `internal/pickermemory` — the test selections remembered between runs, keyed by project file and program name.
 - `internal/unittest` — the `TestCase` shared by test libraries and the picker. `internal/catch2` and `internal/gotest` are the libraries so far.
 
 ## Build and test
@@ -48,7 +49,7 @@ Discovery walks up from the working directory to the first one holding `.run-ide
 - **`AnyOS` is the zero value of `OperatingSystem`**, so a program that omits `os` matches every platform.
 - **`ResolveInheritance` does not return an error.** Programs with an unknown base come back as its second value. Callers must inspect it or they vanish silently.
 - **Not everything is inherited.** `applyOverrides` takes `Name`, `Os`, `Definition` and `Visibility` from the derived program: private bases exist to be derived into public targets. `runner_params` merge key by key, but are dropped when `type` changes.
-- **`Program.Definition` is never filled in**, so parse errors print an empty location (`:0`).
+- **`Program.Definition` only has its `File`**, set by `projectfile.LoadYaml`. `Line` is never filled in, so parse errors print line 0. The picker memory uses `File` as part of its key.
 - **Never name a file `*_linux.go`, `*_darwin.go`, or `*_windows.go`** unless it really is platform-specific. Those suffixes are implicit GOOS build constraints.
 - **Each URI in `debug_vscode.go` is escaped differently on purpose.** The lldb-dap extension decodes twice and ignores `args` and `initCommands` inside `config`. Go sessions go through CodeLLDB's handler, which is undocumented behavior: the Go extension has none.
 - **Catch2 test names must share one comma-separated argument** (`catch2.TestSpec`). As separate arguments they match nothing. Catch2 v2 also exits with the number of tests when listing, so a nonzero status there is not a failure.
