@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"strings"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 // RunnerGo builds a Go package and runs the result. It builds and executes in

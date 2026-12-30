@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 var testMode = program.RunnerParams{"mode": "test"}

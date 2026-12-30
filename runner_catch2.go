@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"slices"
 
-	"run-ide/internal/catch2"
-	"run-ide/internal/program"
-	"run-ide/internal/tui"
+	"github.com/otaviog/run-ide/internal/catch2"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/tui"
 )
 
 // RunnerCatch2 lets the user pick test cases of a Catch2 binary, then hands the

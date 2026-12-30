@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 func noArgVariables(_ string) (string, bool, error) {
@@ -80,5 +80,52 @@ func TestResolveVariablesExpandsRunnerParams(t *testing.T) {
 	}
 	if params["filter"] != "[${tag}]" {
 		t.Error("Expected the original params to be left alone")
+	}
+}
+
+func TestResolveVariablesExpandsEnv(t *testing.T) {
+	table := NewVariableTable(noArgVariables)
+	table.SetVariable("root", "/work")
+	prog := program.Program{
+		Env:       map[string]string{"DATA": "${root}/data"},
+		EnvAppend: map[string]string{"PATH": "${root}/bin"},
+	}
+
+	resolved, err := ResolveVariables(prog, &table)
+	if err != nil {
+		t.Fatalf("Expected no error, but got: %v", err)
+	}
+	if got := resolved.Env["DATA"]; got != "/work/data" {
+		t.Errorf("Env[DATA] = %q", got)
+	}
+	if got := resolved.EnvAppend["PATH"]; got != "/work/bin" {
+		t.Errorf("EnvAppend[PATH] = %q", got)
+	}
+	if prog.Env["DATA"] != "${root}/data" {
+		t.Error("Expected the original env to be left alone")
+	}
+
+	for name, broken := range map[string]program.Program{
+		"env":       {Env: map[string]string{"X": "${missing}"}},
+		"envAppend": {EnvAppend: map[string]string{"X": "${missing}"}},
+	} {
+		if _, err := ResolveVariables(broken, &table); err == nil {
+			t.Errorf("Expected an error for an undefined variable in %s", name)
+		}
+	}
+}
+
+// A nil env keeps the environment of run-ide, while an empty one clears it.
+func TestResolveVariablesKeepsNilEnv(t *testing.T) {
+	table := NewVariableTable(noArgVariables)
+
+	resolved, err := ResolveVariables(program.Program{}, &table)
+	if err != nil || resolved.Env != nil {
+		t.Errorf("Expected a nil Env, but got: %#v, %v", resolved.Env, err)
+	}
+
+	resolved, err = ResolveVariables(program.Program{Env: map[string]string{}}, &table)
+	if err != nil || resolved.Env == nil {
+		t.Errorf("Expected an empty Env, but got: %#v, %v", resolved.Env, err)
 	}
 }

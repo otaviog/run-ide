@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 // DebugAdapter is the kind of debugger a target needs. Each editor maps it to

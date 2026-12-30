@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // ListTests runs the test binary at path, in the given directory and

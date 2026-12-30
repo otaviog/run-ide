@@ -8,4 +8,4 @@ package version
 
 // Version is the current release version, without a leading "v". The release
 // workflow derives the git tag by prefixing it with "v" (e.g. "v" + Version).
-const Version = "0.3.0"
+const Version = "0.3.1"

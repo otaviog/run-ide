@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // sortedNames returns a copy of names in alphabetic order, ignoring case.

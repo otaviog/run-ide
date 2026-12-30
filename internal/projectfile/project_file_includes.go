@@ -4,7 +4,7 @@ import (
 	"maps"
 	"path/filepath"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 // ResolveIncludes walks the `include` chain of file — which was loaded from

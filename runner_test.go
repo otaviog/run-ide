@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 func TestRunnerForKnownTypes(t *testing.T) {

@@ -1,6 +1,6 @@
 package runide
 
-import "run-ide/internal/program"
+import "github.com/otaviog/run-ide/internal/program"
 
 // RunnerDebug runs a program under a debugger hosted by Editor. Its status only
 // says whether the session was handed over: run-ide does not see it end.

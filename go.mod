@@ -1,4 +1,4 @@
-module run-ide
+module github.com/otaviog/run-ide
 
 go 1.26.5
 
