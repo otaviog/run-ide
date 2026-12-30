@@ -4,9 +4,13 @@
     <img src="./mascot.png" width=256/>
 </center>
 
-Run/IDE is a command line TUI for launching executables and debuggers from definitions stored .yml. 
-It's similar to VSCode launch.json, but designed to run from CLI or TUI instead of having a VSCode. 
-Its also offers better flexibility to deifne execution with target inheint, having debugger launch definition separated, so we can call it from emacs or vi, and integration with unit test libraries
+Run/IDE launches your programs and unit tests from the terminal, and debugs them
+in the editor you already use.
+
+Define each target once in a YAML file, then pick it from a menu or call it by
+name. It's like VSCode's `launch.json`, but it isn't tied to one editor:
+teammates on Emacs and VSCode can share the same file. Targets can inherit from
+each other, and you can pick which Go or Catch2 tests to run or debug.
 
 ## Install
 
