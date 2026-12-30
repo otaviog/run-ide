@@ -190,3 +190,21 @@ func TestTestPickerScrollsToCursor(t *testing.T) {
 		t.Errorf("Expected at most 12 lines, but got %d", lines)
 	}
 }
+
+func TestTestPickerStartsWithRememberedTests(t *testing.T) {
+	picker := samplePicker().withSelected([]string{"deleted test", "factorial of 0 is 1", "plain test with no tags"})
+	want := []string{"plain test with no tags", "factorial of 0 is 1"}
+	if got := picker.SelectedNames(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Expected %v, but got: %v", want, got)
+	}
+	if picker.cursor != 1 {
+		t.Errorf("Expected the cursor on the first ticked row, but got: %d", picker.cursor)
+	}
+
+	// With nothing left to tick, enter still takes the row under the cursor.
+	picker = press(t, samplePicker().withSelected([]string{"deleted test"}), "enter")
+	want = []string{"vector capacity grows"}
+	if got := picker.SelectedNames(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Expected %v, but got: %v", want, got)
+	}
+}

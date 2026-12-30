@@ -2,11 +2,14 @@ package tui
 
 import (
 	"fmt"
+	"log/slog"
+	"slices"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/otaviog/run-ide/internal/pickermemory"
 	"github.com/otaviog/run-ide/internal/unittest"
 )
 
@@ -35,12 +38,16 @@ func NewTestPicker(cases []unittest.TestCase) TestPicker {
 
 // RunTestPicker shows the picker and blocks until the user accepts or quits.
 // A nil result means the user quit without choosing anything.
-func RunTestPicker(cases []unittest.TestCase) ([]string, error) {
+//
+// It starts with the tests last accepted under key already ticked. With the
+// zero key it neither recalls nor remembers anything.
+func RunTestPicker(cases []unittest.TestCase, key pickermemory.Key) ([]string, error) {
 	if len(cases) == 0 {
 		return nil, fmt.Errorf("no test cases to choose from")
 	}
 
-	final, err := tea.NewProgram(NewTestPicker(sortedCases(cases))).Run()
+	initial := NewTestPicker(sortedCases(cases)).withSelected(recallTests(key))
+	final, err := tea.NewProgram(initial).Run()
 	if err != nil {
 		return nil, fmt.Errorf("run test picker: %w", err)
 	}
@@ -53,7 +60,53 @@ func RunTestPicker(cases []unittest.TestCase) ([]string, error) {
 		return nil, nil
 	}
 
-	return picker.SelectedNames(), nil
+	names := picker.SelectedNames()
+	rememberTests(key, names)
+	return names, nil
+}
+
+// withSelected returns the picker with the cases called names ticked and the
+// cursor on the first of them. Names that no longer exist are ignored.
+func (m TestPicker) withSelected(names []string) TestPicker {
+	m.selected = make(map[int]bool, len(m.cases))
+	m.cursor = 0
+	for row, i := range m.visible {
+		if !slices.Contains(names, m.cases[i].Name) {
+			continue
+		}
+		if len(m.selected) == 0 {
+			m.cursor = row
+		}
+		m.selected[i] = true
+	}
+	return m
+}
+
+// recallTests returns the tests last accepted under key. The memory is only a
+// convenience, so a failure is logged and the picker starts empty.
+func recallTests(key pickermemory.Key) []string {
+	memory, err := pickermemory.Default()
+	if err != nil {
+		slog.Warn("Cannot recall the previous test selection", "error", err)
+		return nil
+	}
+	names, err := memory.Recall(key)
+	if err != nil {
+		slog.Warn("Cannot recall the previous test selection", "error", err)
+	}
+	return names
+}
+
+// rememberTests stores names for the next recallTests. Like there, a failure
+// must not keep the tests from running.
+func rememberTests(key pickermemory.Key, names []string) {
+	memory, err := pickermemory.Default()
+	if err == nil {
+		err = memory.Remember(key, names)
+	}
+	if err != nil {
+		slog.Warn("Cannot remember the test selection", "error", err)
+	}
 }
 
 func (m TestPicker) Init() tea.Cmd {

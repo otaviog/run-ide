@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/otaviog/run-ide/internal/catch2"
+	"github.com/otaviog/run-ide/internal/pickermemory"
 	"github.com/otaviog/run-ide/internal/program"
 	"github.com/otaviog/run-ide/internal/tui"
 )
@@ -46,7 +47,7 @@ func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
 		return RunError, fmt.Errorf("%s reported no test cases", prog.Name)
 	}
 
-	names, err := tui.RunTestPicker(cases)
+	names, err := tui.RunTestPicker(cases, pickerKey(prog))
 	if err != nil {
 		return RunError, err
 	}
@@ -56,6 +57,12 @@ func (r RunnerCatch2) Run(prog program.Program) (RunStatus, error) {
 	}
 
 	return r.Next.Run(withTestSpec(prog, names))
+}
+
+// pickerKey identifies prog in the memory of the test picker. Running and
+// debugging a target share it.
+func pickerKey(prog program.Program) pickermemory.Key {
+	return pickermemory.Key{File: prog.Definition.File, Program: prog.Name}
 }
 
 // withTestSpec returns a copy of prog whose arguments select the tests called

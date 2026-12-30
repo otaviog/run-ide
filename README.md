@@ -152,6 +152,14 @@ without them YAML reads `[media]` as a list.
       filter: "[media]~[slow]" # tagged media, but not slow
 ```
 
+### Remembered selection
+
+The test picker starts with the tests you chose last time for that target
+already ticked, whether you ran or debugged them. Press `a` to tick all, and
+again to clear. The selections are kept in `run-ide/picker-memory.yaml`, inside
+`~/.config` on Linux, `~/Library/Application Support` on macOS and `%AppData%`
+on Windows. Delete the file to forget them.
+
 ### Emacs
 
 Needs dap-mode, and this in your init file:
