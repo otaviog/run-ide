@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	runide "run-ide"
-	"run-ide/internal/program"
-	"run-ide/internal/tui"
+	runide "github.com/otaviog/run-ide"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/tui"
 )
 
 // errCanceled means the user quit a prompt. It ends the command quietly.

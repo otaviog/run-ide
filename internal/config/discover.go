@@ -18,9 +18,9 @@ const (
 var ErrNoConfig = fmt.Errorf("no %s or %s directory found", singleFileName, DirectoryName)
 
 // Discover walks startDir and its parents looking for a project definition,
-// stopping at the first directory that holds one. A .run.yml yields that single
-// file; a .run/ directory yields every .yml it holds, sorted so the merge order
-// is the same on every run and on every machine.
+// stopping at the first directory that holds one. A .run-ide.yml yields that
+// single file; a .run-ide/ directory yields every .yml it holds, sorted so the
+// merge order is the same on every run and on every machine.
 func Discover(startDir string) ([]string, error) {
 	dir, err := filepath.Abs(startDir)
 	if err != nil {

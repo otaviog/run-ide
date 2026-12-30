@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"os"
 
-	runide "run-ide"
-	"run-ide/internal/config"
+	runide "github.com/otaviog/run-ide"
+	"github.com/otaviog/run-ide/internal/config"
 )
 
 // loadProject reads the project from the files given with --config, or from

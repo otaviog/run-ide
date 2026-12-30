@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	runide "run-ide"
+	runide "github.com/otaviog/run-ide"
 )
 
 // runCmd is the `run-ide run [target]` command. It is also the default

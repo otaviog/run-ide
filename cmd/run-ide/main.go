@@ -3,7 +3,7 @@
  */
 package main
 
-import "run-ide/cmd"
+import "github.com/otaviog/run-ide/cmd"
 
 func main() {
 	cmd.Execute()

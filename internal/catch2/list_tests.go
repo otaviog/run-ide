@@ -10,7 +10,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"run-ide/internal/unittest"
+	"github.com/otaviog/run-ide/internal/unittest"
 )
 
 // ListTests runs the Catch2 binary at path, in the given directory and

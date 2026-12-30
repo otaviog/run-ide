@@ -3,7 +3,7 @@ package runide
 import (
 	"fmt"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 // nativeParams is the `runner_params` of a target without a `type`, and the

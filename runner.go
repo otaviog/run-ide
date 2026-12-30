@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sync"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 type RunStatus int

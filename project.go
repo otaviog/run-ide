@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/program"
 )
 
 // ErrTargetNotFound is the sentinel every "no such target" failure must carry,

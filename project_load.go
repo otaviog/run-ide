@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"maps"
 
-	"run-ide/internal/program"
-	"run-ide/internal/projectfile"
+	"github.com/otaviog/run-ide/internal/program"
+	"github.com/otaviog/run-ide/internal/projectfile"
 )
 
 // LoadProject reads every entry file, follows their `include` chains, then runs
