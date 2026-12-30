@@ -1,8 +1,10 @@
 # Run/IDE
 
-<center>
-    <img src="./mascot.png" width=256/>
-</center>
+<p align="center">
+    <img src="./mascot.png" width=256 alt="Run/IDE mascot"/>
+    <br>
+    <em>Run/IDE mascot</em>
+</p>
 
 Run/IDE launches your programs and unit tests from the terminal, and debugs them
 in the editor you already use.
